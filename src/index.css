@@ -732,7 +732,7 @@ small {
 }
 
 /* Setup und Statistik im Querformat zweispaltig */
-@media (min-width: 700px) and (orientation: landscape) {
+@media (min-width: 640px) and (orientation: landscape) {
   .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -745,7 +745,7 @@ small {
 }
 
 /* iPad quer (Hauptansicht): links oben die Spieler, unten der aktuelle, rechts das Eingabefeld */
-@media (min-width: 700px) and (orientation: landscape) {
+@media (min-width: 640px) and (orientation: landscape) {
   .game {
     height: 100%;
     display: grid;
@@ -896,5 +896,106 @@ small {
   .players:has(li:nth-child(5)) .average {
     padding: 2px 5px;
     font-size: 13px;
+  }
+}
+
+/* Handy quer: wenig Höhe, daher alles flacher */
+@media (min-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .scoreboard {
+    gap: 6px;
+  }
+
+  .pad button {
+    font-size: 22px;
+  }
+
+  .pad .double,
+  .pad .triple {
+    font-size: 15px;
+  }
+
+  /* Karten so hoch wie ihr Inhalt, der Rest gehört dem aktuellen Spieler */
+  .players {
+    flex: none;
+  }
+
+  .active-player {
+    flex: 1 0 auto;
+  }
+
+  .players:has(li:nth-child(5)) :is(.average, .tile, small) {
+    display: none;
+  }
+
+  .game header button {
+    min-height: 32px;
+  }
+
+  .game .players li:nth-child(n) {
+    padding: 3px 8px;
+
+    .name {
+      font-size: 13px;
+    }
+
+    .rest {
+      font-size: 22px;
+    }
+
+    .average {
+      padding: 1px 5px;
+      font-size: 12px;
+    }
+
+    .turn {
+      font-size: 11px;
+    }
+  }
+
+  .game .active-player:nth-child(n) {
+    gap: 2px;
+    padding-top: 4px;
+
+    .name {
+      font-size: 18px;
+    }
+
+    .average {
+      font-size: 15px;
+    }
+
+    .score-value {
+      font-size: 54px;
+    }
+
+    .turn {
+      font-size: 16px;
+    }
+  }
+
+  .checkout {
+    padding: 4px 10px;
+    font-size: 18px;
+  }
+
+  .cricket :is(td, th) {
+    height: 21px;
+    line-height: 1;
+  }
+
+  .cricket th {
+    font-size: 19px;
+  }
+
+  .cricket .marks :is(td, th) {
+    font-size: 14px;
+  }
+
+  .cricket:nth-child(n) :is(.name, .rest) {
+    font-size: 14px;
+  }
+
+  .cricket svg {
+    height: 18px;
   }
 }

@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/phone-landscape)
+**Erledigt:** Spielbildschirm auf dem Handy im Querformat (844 × 390 und 667 × 375) passt jetzt ohne Scrollen.
+**Entscheidungen:** Das zweispaltige Layout gilt quer schon ab 640 px Breite, bei höchstens 500 px Höhe ist alles flacher.
+**Offen / Probleme:** Auf echten Handys noch nicht geprüft (#19).
+**Nächster Schritt:** Logo mit Dartpfeil nach Auswahl, Issue #16 nach Freigabe des Entwurfs.
+
 ## 2026-12-25 – Lucas (Branch: lucas/game-layout)
 **Erledigt:** Issue #38: Spielbildschirm nach dem von Lucas freigegebenen Entwurf umgebaut. Oben die Spieler, darunter
 nach einer Trennlinie der aktuelle Spieler. Average als Ø-Feld, Checkout im Kasten, graue Kachel je Dart.
