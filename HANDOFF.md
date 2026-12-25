@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/stats-screen)
+**Erledigt:** Issue #12: Statistik pro Spieler (gesamt oder letzte 30 Tage) und Spielverlauf, quer nebeneinander.
+**Entscheidungen:** Antippen im Verlauf öffnet dieselbe Zusammenfassung wie nach dem Match.
+**Offen / Probleme:** Filter „pro Turnier“ folgt mit #17, Cricket-Werte mit #14.
+**Nächster Schritt:** Meilenstein 4, Issues #13 und #14.
+
 ## 2026-12-25 – Lucas (Branch: lucas/pad-design)
 **Erledigt:** Eingabefeld nach Rückmeldung vom iPad: Double dauerhaft grün, Triple dauerhaft rot, kräftigere Rahmen.
 Issue #3 ist geschlossen, Installation und Offline-Start laufen auf dem iPad.
