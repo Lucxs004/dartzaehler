@@ -1,0 +1,34 @@
+# Übergabeprotokoll
+
+Gemeinsames „Bautagebuch“ beider Entwickler bzw. ihrer Claudes.
+**Neue Einträge immer OBEN einfügen, alte Einträge nicht verändern.**
+
+Vorlage:
+
+```
+## JJJJ-MM-TT – Name (Branch: name/feature)
+**Erledigt:**
+**Entscheidungen:**
+**Offen / Probleme:**
+**Nächster Schritt:**
+```
+
+---
+
+## 2026-12-25 – Lucas (Planung, kein Code)
+**Erledigt:** Funktionsumfang final geplant, festgehalten in `PROJEKTUEBERSICHT.md`
+(Modi X01 101–1001 / Cricket Standard / Turnier K.-o. bis 16, Eingabefeld, Statistiken, Design).
+Design- und Farbregeln in `CLAUDE.md` ergänzt.
+**Entscheidungen:** siehe `PROJEKTUEBERSICHT.md`, Abschnitt 6. Bot zurückgestellt, Datenmodell aber
+mit `Player.type` vorbereitet. Jeder einzelne Dart wird gespeichert (Grundlage für Statistik).
+**Offen / Probleme:** `src/App.tsx` und `src/index.css` sind nur Platzhalter (alter dunkler Stil) –
+werden durch das neue Design ersetzt.
+**Nächster Schritt:** Abschnitt 8 der `PROJEKTUEBERSICHT.md` abarbeiten: Datenmodell finalisieren,
+Ablaufplan erstellen, GitHub-Issues anlegen.
+
+## 2026-11-27 – Lucas (Branch: main, Grundgerüst)
+**Erledigt:** Projekt aufgesetzt (Vite + React + TS + PWA), X01-Logik mit Double-Out und Bust-Erkennung
+in `src/logic/x01.ts`, 7 Tests grün, minimale Eingabe-UI für 1 Spieler / 501, PWA-Icons, Mobile-Regeln in `CLAUDE.md`.
+**Entscheidungen:** PWA statt nativer App; nur Handy/Tablet, PC nur zum Testen; Double-Out als Standard.
+**Offen / Probleme:** Mehrere Spieler, Undo, Spielstand speichern, Checkout-Vorschläge, Statistik fehlen.
+**Nächster Schritt:** Aufgaben als GitHub-Issues anlegen und aufteilen.
