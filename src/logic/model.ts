@@ -6,7 +6,7 @@ import type { Dart } from './x01'
 /** Bei jeder inkompatiblen Änderung erhöhen (IndexedDB-Version und Backup-Format). */
 export const SCHEMA_VERSION = 1
 
-export type Id = string // crypto.randomUUID()
+export type Id = string // newId() aus src/storage/db.ts
 export type Timestamp = number // Millisekunden seit 1970 (Date.now())
 
 export interface Player {

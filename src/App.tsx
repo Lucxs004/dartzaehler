@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChartNoAxesColumn, Target, Trophy, Users } from 'lucide-react'
 import PlayScreen from './screens/PlayScreen'
+import PlayersScreen from './screens/PlayersScreen'
 
 const TABS = [
   { id: 'play', label: 'Spielen', Icon: Target },
@@ -17,7 +18,7 @@ export default function App() {
       <main>
         {tab === 'play' && <PlayScreen />}
         {tab === 'tournament' && <EmptyScreen title="Turnier" text="Noch keine Turniere" />}
-        {tab === 'players' && <EmptyScreen title="Spieler" text="Noch keine Spieler" />}
+        {tab === 'players' && <PlayersScreen />}
         {tab === 'stats' && <EmptyScreen title="Statistik" text="Noch keine Spiele" />}
       </main>
       <nav className="tabbar">

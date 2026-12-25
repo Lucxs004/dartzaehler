@@ -22,6 +22,10 @@ const db = openDB<Schema>('dartzaehler', SCHEMA_VERSION, {
   },
 })
 
+/** crypto.randomUUID() fehlt ohne HTTPS, also beim WLAN-Test am Handy. */
+export const newId = (): Id =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+
 /** Alle Darts eines Matches; ein Array sortiert in IndexedDB hinter jeder Zahl. */
 const dartsOf = (matchId: Id) => IDBKeyRange.bound([matchId], [matchId, []])
 
