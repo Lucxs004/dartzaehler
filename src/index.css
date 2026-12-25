@@ -437,6 +437,70 @@ small {
   font-size: 11px;
 }
 
+/* Cricket-Tafel */
+
+.cricket {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  text-align: center;
+}
+
+.cricket :is(td, th) {
+  height: 28px;
+  padding: 0;
+  border-top: 0.5px solid var(--line);
+}
+
+.cricket th {
+  background: var(--fill);
+  font-weight: 700;
+}
+
+.cricket .active {
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+}
+
+.cricket .closed {
+  opacity: 0.35;
+}
+
+.cricket svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.cricket .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.cricket .rest {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cricket small {
+  font-size: 11px;
+}
+
+/* Ab 5 Spielern nur die Summe, die Darts stehen beim aktiven Spieler */
+.many {
+  font-size: 13px;
+
+  .turn span {
+    display: none;
+  }
+}
+
 .turn {
   display: flex;
   flex-wrap: wrap;
@@ -621,6 +685,16 @@ small {
 
   .active-player small {
     font-size: 17px;
+  }
+
+  .cricket :is(td, th) {
+    height: min(6.5vh, 56px);
+    font-size: 20px;
+  }
+
+  .cricket svg {
+    width: 32px;
+    height: 32px;
   }
 
   /* Bis 4 Spieler ist Platz für größere Karten */

@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/cricket)
+**Erledigt:** Issues #13 und #14: Cricket mit Tafel, Undo, Revanche und eigener Statistik (Marks pro Runde).
+**Entscheidungen:** Die Rundensumme zeigt bei Cricket die Marks (Vorgabe von Lucas), Punkte gehen in die Gesamtpunktzahl.
+Treffer auf ein bei allen geschlossenes Feld zählen nicht als Mark. `PlayerState.points` enthält bei Cricket die Marks.
+**Offen / Probleme:** Cricket ist auf einem echten iPad noch nicht geprüft.
+**Nächster Schritt:** Meilenstein 5, Issue #15.
+
 ## 2026-12-25 – Lucas (Branch: lucas/stats-screen)
 **Erledigt:** Issue #12: Statistik pro Spieler (gesamt oder letzte 30 Tage) und Spielverlauf, quer nebeneinander.
 **Entscheidungen:** Antippen im Verlauf öffnet dieselbe Zusammenfassung wie nach dem Match.

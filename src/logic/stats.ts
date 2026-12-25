@@ -1,5 +1,6 @@
 // Statistik eines Spielers, berechnet aus den gespeicherten Darts.
 
+import { getMatchState } from './match'
 import type { DartRecord, Id, Match } from './model'
 import { dartValue } from './x01'
 
@@ -83,6 +84,40 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
     bestLeg: wonLegs.length ? Math.min(...wonLegs) : null,
     dartsPerLeg: ratio(wonLegs.reduce((a, b) => a + b, 0), wonLegs.length),
     ranges: { from60: count(60, 99), from100: count(100, 139), from140: count(140, 179), max180: count(180, 180) },
+  }
+}
+
+export interface CricketStats {
+  matches: number
+  matchWinRate: number | null
+  legs: number
+  legWinRate: number | null
+  marksPerRound: number | null
+  bestRound: number | null // Marks
+}
+
+export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
+  let matches = 0, matchWins = 0, legs = 0, legWins = 0, marks = 0, darts = 0, bestRound = 0
+  for (const { match, darts: all } of games) {
+    if (match.status !== 'finished' || match.config.mode !== 'cricket' || !match.playerIds.includes(playerId)) continue
+    const player = getMatchState(match, all).players.find((p) => p.id === playerId)!
+    matches++
+    if (match.winnerId === playerId) matchWins++
+    marks += player.points
+    darts += player.darts
+    bestRound = Math.max(bestRound, player.highestTurn)
+    for (const leg of groupBy(all, (d) => `${d.setNo}-${d.legNo}`)) {
+      legs++
+      if (leg.at(-1)!.playerId === playerId) legWins++ // wer den letzten Dart wirft, gewinnt
+    }
+  }
+  return {
+    matches,
+    matchWinRate: ratio(matchWins, matches),
+    legs,
+    legWinRate: ratio(legWins, legs),
+    marksPerRound: ratio(marks * 3, darts),
+    bestRound: matches ? bestRound : null,
   }
 }
 

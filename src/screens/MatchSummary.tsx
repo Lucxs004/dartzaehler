@@ -2,6 +2,7 @@ import { formatAverage, type MatchState } from '../logic/match'
 import type { Id } from '../logic/model'
 
 interface Props {
+  cricket: boolean
   state: MatchState
   names: Map<Id, string>
   showSets: boolean
@@ -10,7 +11,7 @@ interface Props {
   onUndo: () => void
 }
 
-export default function MatchSummary({ state, names, showSets, onRematch, onExit, onUndo }: Props) {
+export default function MatchSummary({ cricket, state, names, showSets, onRematch, onExit, onUndo }: Props) {
   return (
     <>
       <h1>{names.get(state.winnerId!)} gewinnt</h1>
@@ -19,8 +20,8 @@ export default function MatchSummary({ state, names, showSets, onRematch, onExit
           <tr>
             <th>Spieler</th>
             <th>{showSets ? 'Sets' : 'Legs'}</th>
-            <th>Average</th>
-            <th>Höchste</th>
+            <th>{cricket ? 'Marks/Runde' : 'Average'}</th>
+            <th>{cricket ? 'Beste Runde' : 'Höchste'}</th>
           </tr>
         </thead>
         <tbody>

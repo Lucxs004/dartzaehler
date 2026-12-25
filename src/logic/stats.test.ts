@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { getMatchState } from './match'
-import { getX01Stats, type Game } from './stats'
-import { play, setup } from './testUtils'
+import { getCricketStats, getX01Stats, type Game } from './stats'
+import { play, setup, setupCricket } from './testUtils'
 
 function finished(text: string, options?: Parameters<typeof setup>[1]): Game {
   const match = setup(['a', 'b'], options)
@@ -51,4 +51,15 @@ it('zählt nur beendete Matches und alle ihre Legs', () => {
   const aborted: Game = { ...game, match: { ...game.match, status: 'aborted' } }
   expect(getX01Stats('b', [game, aborted])).toMatchObject({ matches: 1, legs: 3, matchWinRate: 0 })
   expect(getX01Stats('b', [game]).legWinRate).toBeCloseTo(1 / 3)
+})
+
+it('berechnet Marks pro Runde getrennt von X01', () => {
+  const match = setupCricket(['a', 'b'])
+  // a: 9 + 9 + 3 Marks mit 8 Darts, b: 1 Mark mit 6 Darts
+  const darts = play(match, 'T20 T19 T18 20 0 0 T17 T16 T15 0 0 0 25 D25')
+  const games: Game[] = [{ match: { ...match, status: 'finished', winnerId: 'a' }, darts }]
+  expect(getCricketStats('a', games)).toMatchObject({ matches: 1, matchWinRate: 1, legWinRate: 1, bestRound: 9 })
+  expect(getCricketStats('a', games).marksPerRound).toBeCloseTo((21 / 8) * 3)
+  expect(getCricketStats('b', games)).toMatchObject({ legWinRate: 0, bestRound: 1 })
+  expect(getX01Stats('a', games).matches).toBe(0)
 })

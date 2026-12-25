@@ -1,19 +1,21 @@
 // Spielstand eines Matches, immer komplett aus den geworfenen Darts berechnet.
 
+import { applyCricketDart, hasWonCricket, newCricketState, type CricketState } from './cricket'
 import type { DartRecord, Id, Match } from './model'
 import { applyTurn, dartValue, type Dart } from './x01'
 
 export interface PlayerState {
   id: Id
-  rest: number
+  rest: number // nur X01
+  cricket: CricketState // nur Cricket
   legs: number // im laufenden Set
   sets: number
   turnNo: number // laufende oder letzte Aufnahme im Leg, 0 = noch keine
   /** Letzte Aufnahme; bei mehreren Spielern leer, sobald der Spieler wieder dran ist. */
   turn: Dart[]
-  turnSum: number // 0 bei Bust
+  turnSum: number // Punkte (0 bei Bust), bei Cricket Marks
   bust: boolean
-  points: number // abgeschlossene Aufnahmen im ganzen Match, für den Average
+  points: number // Summe aller abgeschlossenen Aufnahmen im Match, bei Cricket Marks
   darts: number
   highestTurn: number
 }
@@ -28,19 +30,19 @@ export interface MatchState {
   winnerId: Id | null
 }
 
-/** Durchschnitt pro 3 Darts, z. B. "60,4". */
+/** Durchschnitt pro 3 Darts, z. B. "60,4". Bei Cricket sind das die Marks pro Runde. */
 export const formatAverage = ({ points, darts }: PlayerState) =>
   darts ? ((points / darts) * 3).toFixed(1).replace('.', ',') : '–'
 
 const sum = (darts: Dart[]) => darts.reduce((total, d) => total + dartValue(d), 0)
 
 export function getMatchState(match: Match, darts: Dart[]): MatchState {
-  if (match.config.mode !== 'x01') throw new Error('Cricket folgt mit Issue #13')
-  const { startScore, outRule } = match.config
+  const { config } = match
+  const startScore = config.mode === 'x01' ? config.startScore : 0
   const count = match.playerIds.length
 
   const players = match.playerIds.map(
-    (id): PlayerState => ({ id, rest: startScore, legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, highestTurn: 0 }),
+    (id): PlayerState => ({ id, rest: startScore, cricket: newCricketState(), legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, highestTurn: 0 }),
   )
   const state: MatchState = { players, active: 0, setNo: 1, legNo: 1, newTurn: true, winnerId: null }
   let legsPlayed = 0
@@ -51,22 +53,31 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
     const p = players[state.active]
     if (state.newTurn) {
       p.turn = []
+      p.turnSum = 0
       p.turnNo++
       turnStart = p.rest
     }
 
     p.turn = [...p.turn, dart]
-    const result = applyTurn(turnStart, p.turn, outRule === 'double')
-    p.rest = result.newScore
-    p.bust = result.bust
-    p.turnSum = result.bust ? 0 : sum(p.turn)
-    state.newTurn = result.bust || result.won || p.turn.length === 3
+    let won: boolean
+    if (config.mode === 'x01') {
+      const result = applyTurn(turnStart, p.turn, config.outRule === 'double')
+      won = result.won
+      p.rest = result.newScore
+      p.bust = result.bust
+      p.turnSum = result.bust ? 0 : sum(p.turn)
+    } else {
+      const opponents = players.filter((q) => q !== p).map((q) => q.cricket)
+      p.turnSum += applyCricketDart(p.cricket, opponents, dart)
+      won = hasWonCricket(p.cricket, opponents)
+    }
+    state.newTurn = p.bust || won || p.turn.length === 3
     if (!state.newTurn) continue
     p.points += p.turnSum
     p.darts += p.turn.length
     p.highestTurn = Math.max(p.highestTurn, p.turnSum)
 
-    if (result.won) {
+    if (won) {
       p.legs++
       legsPlayed++
       state.legNo++
@@ -83,6 +94,7 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
       }
       for (const q of players) {
         q.rest = startScore
+        q.cricket = newCricketState()
         q.turnNo = 0
       }
       state.active = legsPlayed % count
@@ -109,7 +121,7 @@ export function createDartRecord(match: Match, darts: Dart[], dart: Dart): DartR
     legNo: before.legNo,
     turnNo: before.newTurn ? p.turnNo + 1 : p.turnNo,
     dartNo: (before.newTurn ? 1 : p.turn.length + 1) as DartRecord['dartNo'],
-    restBefore: p.rest,
+    restBefore: match.config.mode === 'x01' ? p.rest : null,
     bust: after.bust,
   }
 }
