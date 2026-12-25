@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/storage)
+**Erledigt:** Issue #1: IndexedDB-Speicher in `src/storage/db.ts` mit 5 Tests.
+**Entscheidungen:** Eine Datei statt vier, weil pro Store nur Lesen und Schreiben nötig ist. Neue Pakete: `idb`
+(Promises für IndexedDB) und `fake-indexeddb` (nur für Tests). `getPlayers()` liefert auch gelöschte Spieler.
+**Offen / Probleme:** –
+**Nächster Schritt:** Issue #2, danach #4.
+
 ## 2026-12-25 – Lucas (Branch: lucas/ci-pages)
 **Erledigt:** Issue #3: GitHub Actions prüft jeden PR (Test, Lint, Build) und veröffentlicht `main` auf GitHub Pages.
 **Entscheidungen:** Die App liegt überall unter `/dartzaehler/`, auch lokal. `npm audit fix` hat `cross-spawn` aktualisiert.
