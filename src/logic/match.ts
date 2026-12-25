@@ -126,6 +126,18 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
   return state
 }
 
+/**
+ * Wurfreihenfolge der Revanche: umgekehrte Platzierung, der Letzte beginnt und der Sieger wirft zuletzt.
+ * Sind nicht alle Plätze ausgespielt, zählen Sets, Legs und der Stand im letzten Leg.
+ */
+export function getRematchOrder({ players, places }: MatchState): Id[] {
+  const unplaced = players
+    .filter((p) => !places.includes(p.id))
+    .reverse()
+    .sort((a, b) => a.sets - b.sets || a.legs - b.legs || b.rest - a.rest || a.cricket.score - b.cricket.score)
+  return [...unplaced.map((p) => p.id), ...[...places].reverse()]
+}
+
 /** Baut den Datensatz für den nächsten Dart. `darts` sind alle bisherigen Darts des Matches. */
 export function createDartRecord(match: Match, darts: Dart[], dart: Dart): DartRecord {
   const before = getMatchState(match, darts)

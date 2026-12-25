@@ -6,7 +6,7 @@ import Sheet from '../components/Sheet'
 import ThemeButton from '../components/ThemeButton'
 import TurnDisplay from '../components/TurnDisplay'
 import { suggestCheckout } from '../logic/checkout'
-import { createDartRecord, formatAverage, getMatchState, type PlayerState } from '../logic/match'
+import { createDartRecord, formatAverage, getMatchState, getRematchOrder, type PlayerState } from '../logic/match'
 import type { DartRecord, Id, Match } from '../logic/model'
 import { getFollowing } from '../logic/tournament'
 import { dartLabel, type Dart } from '../logic/x01'
@@ -93,7 +93,8 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   }
 
   async function rematch() {
-    const next: Match = { ...match, id: newId(), status: 'running', winnerId: null, playOn: false, winnerCorrected: false, tournamentId: null, createdAt: Date.now(), finishedAt: null }
+    const playerIds = getRematchOrder(getMatchState(match, darts))
+    const next: Match = { ...match, id: newId(), playerIds, status: 'running', winnerId: null, playOn: false, winnerCorrected: false, tournamentId: null, createdAt: Date.now(), finishedAt: null }
     await saveMatch(next)
     onOpen(next.id)
   }
