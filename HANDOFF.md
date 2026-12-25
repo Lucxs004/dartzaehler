@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/pad-design)
+**Erledigt:** Eingabefeld nach Rückmeldung vom iPad: Double dauerhaft grün, Triple dauerhaft rot, kräftigere Rahmen.
+Issue #3 ist geschlossen, Installation und Offline-Start laufen auf dem iPad.
+**Entscheidungen:** Bei aktiver Vorwahl bekommen die Zahlenfelder den Rand in deren Farbe.
+**Offen / Probleme:** –
+**Nächster Schritt:** Issue #12.
+
 ## 2026-12-25 – Lucas (Branch: lucas/x01-stats)
 **Erledigt:** Issue #11: X01-Statistik in `src/logic/stats.ts` mit 7 Tests. Testhilfen liegen in `src/logic/testUtils.ts`.
 **Entscheidungen:** Jede Aufnahme zählt in genau einem Bereich (60–99, 100–139, 140–179, 180). Zeitraum und Turnier filtert

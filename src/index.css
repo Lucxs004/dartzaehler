@@ -6,6 +6,7 @@
   --surface: #ffffff;
   --fill: #e5e5ea;
   --line: #c6c6c8;
+  --key-border: #8e8e93;
   --text: #000000;
   --text-2: #636366;
   --green: #1e8c5a;
@@ -25,6 +26,7 @@
     --surface: #1c1c1e;
     --fill: #2c2c2e;
     --line: #38383a;
+    --key-border: #7c7c80;
     --text: #ffffff;
     --text-2: #aeaeb2;
     --green: #34b27a;
@@ -474,6 +476,7 @@ small {
 
 .pad button {
   padding: 0;
+  border: 2px solid var(--key-border);
   font-size: 22px;
 }
 
@@ -484,21 +487,29 @@ small {
 }
 
 .pad .double {
-  color: var(--green);
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-accent);
 }
 
 .pad .triple {
-  color: var(--red);
-}
-
-.pad .double[aria-pressed='true'] {
-  background: var(--green);
-  color: var(--on-accent);
-}
-
-.pad .triple[aria-pressed='true'] {
   background: var(--red);
+  border-color: var(--red);
   color: var(--on-accent);
+}
+
+/* Vorwahl aktiv: dicker Rand um die Taste, Zahlenfelder in der Farbe der Vorwahl */
+.pad [aria-pressed='true'] {
+  outline: 4px solid var(--text);
+  outline-offset: -2px;
+}
+
+.pad:has(.double[aria-pressed='true']) button:not(.triple, .undo) {
+  border-color: var(--green);
+}
+
+.pad:has(.triple[aria-pressed='true']) button:not(.double, .undo) {
+  border-color: var(--red);
 }
 
 /* Ab 5 Spielern im Hochformat kompakter, damit das Eingabefeld auf den Bildschirm passt */
