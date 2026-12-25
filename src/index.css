@@ -798,8 +798,74 @@ small {
   margin: 0 auto;
 }
 
-.cricket :is(.name, .rest) {
-  display: block;
+.cricket tr:first-child td {
+  vertical-align: top;
+}
+
+/* Spielerfeld wie bei X01, die Größen richten sich nach der Spaltenbreite */
+.cricket .card {
+  container-type: inline-size;
+  padding: 4px 2px;
+
+  @container (width >= 140px) {
+    .row,
+    .turn {
+      margin-inline: 4px;
+    }
+  }
+
+  .average {
+    margin-left: auto;
+    padding: 1px 4px;
+    font-size: 11px;
+  }
+
+  .row,
+  .turn {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+
+  .turn {
+    margin-top: 2px;
+  }
+
+  /* Schmale Spalten: kleiner, unter 60 px ohne die einzelnen Darts */
+  @container (width < 110px) {
+    small {
+      flex-shrink: 1;
+      text-align: left;
+    }
+
+    .rest {
+      font-size: 20px;
+    }
+
+    .average {
+      padding: 1px 2px;
+      font-size: 10px;
+    }
+
+    .turn {
+      gap: 2px;
+      font-size: 9px;
+    }
+
+    .tile {
+      min-width: 2.2em;
+      padding-inline: 0;
+    }
+  }
+
+  @container (width < 60px) {
+    .rest {
+      font-size: 15px;
+    }
+
+    .tile {
+      display: none;
+    }
+  }
 }
 
 /* Aktueller Spieler, durch eine Linie von den anderen getrennt */
@@ -1071,17 +1137,6 @@ small {
     font-weight: 700;
   }
 
-  /* Bis 5 Spieler */
-  .cricket:not(:has(td:nth-child(7))) {
-    .name {
-      font-size: 17px;
-    }
-
-    .rest {
-      font-size: 28px;
-    }
-  }
-
   .cricket svg {
     width: 32px;
     height: 32px;
@@ -1239,7 +1294,7 @@ small {
   }
 
   .cricket :is(td, th) {
-    height: clamp(22px, calc((100dvh - 190px) / 7), 40px);
+    height: clamp(22px, calc((100dvh - 210px) / 7), 40px);
     line-height: 1;
   }
 
@@ -1248,8 +1303,16 @@ small {
     font-size: 16px;
   }
 
-  .cricket:nth-child(n) :is(.name, .rest) {
-    font-size: 14px;
+  .cricket .card:nth-child(n) {
+    padding-block: 2px;
+
+    .rest {
+      font-size: 16px;
+    }
+
+    .turn {
+      font-size: 10px;
+    }
   }
 
   .cricket svg {
@@ -1264,8 +1327,47 @@ small {
   }
 }
 
-/* Cricket am iPad quer: Double und Triple unten über die halbe Breite */
+/* Cricket am iPad quer: größere Spielerfelder, Double und Triple unten über die halbe Breite */
 @media (min-width: 640px) and (min-height: 501px) and (orientation: landscape) {
+  .cricket .card {
+    @container (width >= 100px) {
+      .name {
+        font-size: 17px;
+      }
+
+      .rest {
+        font-size: 28px;
+      }
+
+      .average {
+        font-size: 15px;
+      }
+
+      .turn {
+        font-size: 13px;
+      }
+    }
+
+    @container (width >= 180px) {
+      small {
+        font-size: 14px;
+      }
+
+      .rest {
+        font-size: 36px;
+      }
+
+      .average {
+        padding: 3px 8px;
+        font-size: 17px;
+      }
+
+      .turn {
+        font-size: 16px;
+      }
+    }
+  }
+
   .cricket-pad {
     grid-template-columns: repeat(6, 1fr);
 

@@ -15,6 +15,15 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: claude/project-thread-dto6ot)
+**Erledigt:** Die Spielerfelder der Cricket-Tafel zeigen jetzt wie bei X01 die letzten 3 Darts als graue Kacheln,
+die Marks der Aufnahme und den Ø-Average (Marks pro Runde).
+**Entscheidungen:** Der Inhalt eines Spielerfelds steht nur noch einmal in `GameScreen` (`card`), X01 und Cricket nutzen
+ihn gemeinsam. Bei Cricket richten sich die Größen nach der Spaltenbreite (Container Queries). In sehr schmalen Spalten
+(Handy ab etwa 5 Spielern) entfallen die Kacheln, Marks und Ø bleiben. Keine Änderung an Logik oder Daten.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
 ## 2026-12-25 – Lucas (Branch: lucas/app-name)
 **Erledigt:** Die App heißt vorerst „Dart Counter“ (Titel, Home-Bildschirm, Name der Sicherungsdatei).
 **Entscheidungen:** Repo, Adresse, Datenbank und die Kennung `app: 'dartzaehler'` in Sicherungen bleiben, damit
