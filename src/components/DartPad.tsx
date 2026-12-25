@@ -3,8 +3,16 @@ import { Undo2 } from 'lucide-react'
 import type { Dart, Multiplier } from '../logic/x01'
 
 const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1)
+const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15]
 
-export default function DartPad({ onDart, onUndo }: { onDart: (dart: Dart) => void; onUndo?: () => void }) {
+interface Props {
+  /** Nur die Zielfelder von Cricket, alles andere ist ein Miss. */
+  cricketOnly: boolean
+  onDart: (dart: Dart) => void
+  onUndo?: () => void
+}
+
+export default function DartPad({ cricketOnly, onDart, onUndo }: Props) {
   const [multiplier, setMultiplier] = useState<Multiplier>(1)
 
   function hit(segment: number) {
@@ -15,8 +23,8 @@ export default function DartPad({ onDart, onUndo }: { onDart: (dart: Dart) => vo
   const toggle = (m: Multiplier) => setMultiplier(multiplier === m ? 1 : m)
 
   return (
-    <div className="pad">
-      {NUMBERS.map((n) => (
+    <div className={cricketOnly ? 'pad cricket-pad' : 'pad'}>
+      {(cricketOnly ? CRICKET_NUMBERS : NUMBERS).map((n) => (
         <button key={n} onClick={() => hit(n)}>
           {n}
         </button>

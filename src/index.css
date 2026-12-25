@@ -871,22 +871,6 @@ small {
   }
 }
 
-/* Kleine Handys: flachere Cricket-Tafel, damit das Eingabefeld auf den Bildschirm passt */
-@media (orientation: portrait) and (max-height: 700px) {
-  .cricket :is(td, th) {
-    height: 21px;
-    line-height: 1;
-  }
-
-  .cricket svg {
-    height: 18px;
-  }
-
-  .cricket + .active-player .turn {
-    font-size: 15px;
-  }
-}
-
 /* Setup und Statistik im Querformat zweispaltig */
 @media (min-width: 640px) and (orientation: landscape) {
   .columns {
@@ -1157,5 +1141,43 @@ small {
 
   .cricket svg {
     height: 18px;
+  }
+}
+
+/* Cricket am Handy: nur die Zielfelder als Tasten, dafür mehr Platz für die Tafel */
+@media (max-width: 639px), (max-height: 500px) {
+  .cricket :is(td, th) {
+    height: clamp(26px, calc((100dvh - 470px) / 7), 48px);
+    border-top: 1.5px solid var(--key-border);
+  }
+
+  .cricket th {
+    padding: 0;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Die Marks der Aufnahme stehen schon beim aktuellen Spieler */
+  .cricket .marks {
+    display: none;
+  }
+
+  .cricket-pad {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cricket-pad button {
+    font-size: 24px;
+  }
+
+  .cricket-pad .undo {
+    grid-column: span 2;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .cricket :is(td, th) {
+    height: clamp(22px, calc((100dvh - 190px) / 7), 40px);
   }
 }
