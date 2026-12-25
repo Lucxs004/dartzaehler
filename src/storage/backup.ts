@@ -16,9 +16,9 @@ export function parseBackup(text: string): BackupFile {
   try {
     backup = JSON.parse(text)
   } catch {
-    throw new Error('Die Datei ist keine Dartzähler-Sicherung.')
+    throw new Error('Die Datei ist keine Sicherung von Dart Counter.')
   }
-  if (backup?.app !== 'dartzaehler') throw new Error('Die Datei ist keine Dartzähler-Sicherung.')
+  if (backup?.app !== 'dartzaehler') throw new Error('Die Datei ist keine Sicherung von Dart Counter.')
   if (backup.schemaVersion > SCHEMA_VERSION) throw new Error('Die Sicherung stammt aus einer neueren Version. Bitte zuerst die App aktualisieren.')
   if (!isConsistent(backup)) throw new Error('Die Sicherung ist beschädigt.')
   return backup

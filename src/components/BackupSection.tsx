@@ -14,7 +14,7 @@ export default function BackupSection({ onRestored }: { onRestored: () => void }
     try {
       const backup = await createBackup()
       const day = new Date(backup.exportedAt).toLocaleDateString('sv') // JJJJ-MM-TT
-      await shareOrDownload(new File([JSON.stringify(backup)], `dartzaehler-${day}.json`, { type: 'application/json' }))
+      await shareOrDownload(new File([JSON.stringify(backup)], `dart-counter-${day}.json`, { type: 'application/json' }))
     } catch (e) {
       // AbortError: Teilen-Menü wieder geschlossen
       if ((e as Error).name !== 'AbortError') setMessage('Sichern fehlgeschlagen.')

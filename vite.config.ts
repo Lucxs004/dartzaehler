@@ -22,8 +22,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Dartzähler',
-        short_name: 'Dart',
+        name: 'Dart Counter',
+        short_name: 'Dart Counter',
         description: 'Dart-Punktezähler für Handy und Tablet',
         lang: 'de',
         display: 'standalone',

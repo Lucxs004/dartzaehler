@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/app-name)
+**Erledigt:** Die App heißt vorerst „Dart Counter“ (Titel, Home-Bildschirm, Name der Sicherungsdatei).
+**Entscheidungen:** Repo, Adresse, Datenbank und die Kennung `app: 'dartzaehler'` in Sicherungen bleiben, damit
+vorhandene Daten und Sicherungen weiter funktionieren. Bitte nicht umbenennen.
+**Offen / Probleme:** Keine.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
 ## 2026-12-25 – Lucas (Branch: lucas/group-phase)
 **Erledigt:** Gruppenphase mit 3 oder 4 Spielern (Tabelle, wahlweise Finale oder Halbfinale) und Spiel um Platz 3,
 auch im K.-o.-Turnier.
