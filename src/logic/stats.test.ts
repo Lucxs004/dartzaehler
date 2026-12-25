@@ -71,3 +71,15 @@ it('zählt beim Spiel um die Plätze nur den ersten Sieger als Leg-Gewinner', ()
   expect(getX01Stats('a', games)).toMatchObject({ legs: 1, legWinRate: 1, matchWinRate: 1 })
   expect(getX01Stats('b', games)).toMatchObject({ legs: 1, legWinRate: 0, matchWinRate: 0, highestFinish: 101, bestLeg: null })
 })
+
+it('nennt den höchsten Average eines einzelnen Spiels', () => {
+  const weak = finished('T20 T20 0 0 0 T20 1 D20') // a: 101 Punkte mit 5 Darts
+  const strong = finished('T20 1 D20') // a: 101 Punkte mit 3 Darts, b wirft nicht
+  expect(getX01Stats('a', [strong, weak])).toMatchObject({ bestAverage: 101 })
+  expect(getX01Stats('b', [strong]).bestAverage).toBeNull()
+
+  const match = setupCricket(['a', 'b'])
+  const cricket = (text: string): Game => ({ match: { ...match, status: 'finished', winnerId: 'a' }, darts: play(match, text) })
+  const games = [cricket('T20 T19 T18 0 0 0 T17 T16 T15 0 0 0 D25 25'), cricket('T20 T19 0 0 0 0 T18 T17 0 0 0 0 T16 T15 0 0 0 0 D25 25')]
+  expect(getCricketStats('a', games).bestMarksPerRound).toBeCloseTo((21 / 8) * 3)
+})

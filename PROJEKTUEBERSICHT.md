@@ -59,7 +59,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] Dauerhaft gespeichert, Grundlage für Statistik und Turnier
 
 **Spiel-Setup (für X01 und Cricket)**
-- [ ] Spieleranzahl wählen (1–8), Spieler aus Profilen auswählen
+- [ ] Spieleranzahl wählen (1–12), Spieler aus Profilen auswählen
 - [ ] Reihenfolge festlegen **oder per Button „Zufällige Reihenfolge“**
 - [ ] Legs und Sets wählen (z. B. „First to 3 Legs“, „Best of 5 Sets“)
 
@@ -122,7 +122,8 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] **Ergebnis korrigieren:** falsch eingetragenes Match nachträglich ändern, Folgerunden
       passen sich an (bereits gespielte abhängige Matches werden zurückgesetzt, mit Warnung)
 - [ ] **Turnier fortsetzen:** Turnier über mehrere Tage, Stand bleibt nach App-Neustart erhalten
-- [x] **Gruppenphase** mit 3 oder 4 Spielern, jeder gegen jeden, danach nur Tabelle, Finale oder Halbfinale
+- [x] **Gruppenphase** mit 3 bis 6 Spielern oder zwei Gruppen mit zusammen 6 bis 12, jeder gegen jeden, danach nur Tabelle
+      (eine Gruppe), Finale oder Halbfinale
 - [x] **Spiel um Platz 3** wahlweise, auch im K.-o.-Turnier (ab 4 Spielern)
 - [ ] Alle Matches auf einem Gerät
 
@@ -224,12 +225,12 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 | X01 Startpunkte | 101–1001 in 100er-Schritten |
 | X01 Out-Regel | Single-Out oder Double-Out wählbar; kein Double-In / Master-Out |
 | Cricket | Nur Standard-Variante (mit Punkten) |
-| Turnier | X01 oder Cricket, K.-o.-Baum mit max. 16 Spielern oder Gruppenphase mit 3–4 Spielern |
+| Turnier | X01 oder Cricket, K.-o.-Baum mit max. 16 Spielern oder Gruppenphase mit 3–12 Spielern (bis 2 Gruppen) |
 | Spieler setzen | Antippen + Auswahl, kein Drag & Drop |
 | Spieler-Setup | Anzahl wählbar, Reihenfolge manuell oder zufällig per Button |
 | Format | Legs und Sets wählbar |
 | Eingabe | Pro Dart über Segment-Buttons 1–20, Bull, Miss + Double/Triple-Vorwahl; 3 Anzeigefelder je Spieler |
-| Spieleranzahl | 1–8 (X01, Cricket), Turnier bis 16 |
+| Spieleranzahl | 1–12 (X01, Cricket), Turnier bis 16 |
 | Cricket-Sieg | Alle Felder zu **und** mindestens gleich viele Punkte |
 | Spielablauf | Anwurf-Wechsel, Pause/Fortsetzen, Zusammenfassung + Revanche, Live-Average, Wake Lock |
 | Daten | Spielverlauf, Backup Export/Import |

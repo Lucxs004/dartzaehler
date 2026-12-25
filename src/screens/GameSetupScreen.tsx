@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
+import ReorderList from '../components/ReorderList'
 import Sheet from '../components/Sheet'
 import type { GameConfig, Id, Match, MatchFormat, Player } from '../logic/model'
+import { insertSorted, moveItem } from '../logic/order'
 import { shuffle } from '../logic/shuffle'
 import { getPlayers, newId, saveMatch } from '../storage/db'
 
-const PLAYER_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8]
+const PLAYER_COUNTS = Array.from({ length: 12 }, (_, i) => i + 1)
 
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
@@ -22,7 +24,7 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
     )
   }, [])
 
-  const name = (id: Id) => players?.find((p) => p.id === id)?.name
+  const name = (id: Id) => players?.find((p) => p.id === id)?.name ?? ''
 
   function changeCount(count: number) {
     setPlayerCount(count)
@@ -30,8 +32,10 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
     setChoosing(selected.length < count)
   }
 
-  function toggle(id: Id) {
-    const next = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]
+  function toggle(id: Id, all: Player[]) {
+    const next = selected.includes(id)
+      ? selected.filter((s) => s !== id)
+      : insertSorted(selected, id, all.map((p) => p.id))
     setSelected(next)
     if (next.length === playerCount) setChoosing(false)
   }
@@ -73,11 +77,6 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
                 </select>
               </label>
             </li>
-            {selected.map((id, i) => (
-              <li key={id} className="hint">
-                {i + 1}. {name(id)}
-              </li>
-            ))}
             <li>
               <button className="accent" onClick={() => setChoosing(true)}>
                 <span>{selected.length ? 'Auswahl ändern' : 'Spieler auswählen'}</span>
@@ -92,6 +91,17 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
               </li>
             )}
           </ul>
+          {selected.length > 0 && (
+            <>
+              <h2 className="list-title">
+                {selected.length > 1 ? 'Reihenfolge: Namen gedrückt halten und ziehen, oben fängt an' : 'Spieler'}
+              </h2>
+              <ReorderList
+                items={selected.map((id) => ({ id, name: name(id) }))}
+                onMove={(from, to) => setSelected(moveItem(selected, from, to))}
+              />
+            </>
+          )}
         </section>
 
         <section>
@@ -105,15 +115,15 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
       </div>
 
       {choosing && (
-        <Sheet title={`${selected.length} von ${playerCount} Spielern, in Wurfreihenfolge antippen`} closeLabel="Schließen" onClose={() => setChoosing(false)}>
+        <Sheet title={`${selected.length} von ${playerCount} Spielern ausgewählt`} closeLabel="Schließen" onClose={() => setChoosing(false)}>
           <ul className="list">
             {players?.map((p) => {
-              const position = selected.indexOf(p.id) + 1
+              const on = selected.includes(p.id)
               return (
                 <li key={p.id}>
-                  <button aria-pressed={position > 0} disabled={!position && selected.length === playerCount} onClick={() => toggle(p.id)}>
+                  <button aria-pressed={on} disabled={!on && selected.length === playerCount} onClick={() => toggle(p.id, players)}>
                     <span>{p.name}</span>
-                    {position > 0 && <strong className="accent">{position}</strong>}
+                    {on && <strong className="accent">dabei</strong>}
                   </button>
                 </li>
               )

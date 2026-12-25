@@ -15,6 +15,28 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: claude/project-thread-3nl5ft)
+**Erledigt:** Gruppenphase mit bis zu 12 Spielern: eine Gruppe mit 3 bis 6 oder zwei Gruppen mit je 3 bis 6 Spielern.
+Gruppen auslosen oder Spieler durch Ziehen zuteilen (`ReorderList`).
+**Entscheidungen:** Bei zwei Gruppen Halbfinale über Kreuz (1. A gegen 2. B, 1. B gegen 2. A) oder direkt das Finale der
+Gruppensieger, „Nur Tabelle“ entfällt. Die Gruppen spielen abwechselnd. Neu im Datenmodell: `Group.second` (optional,
+gleiche Schema-Version, alte Turniere und Sicherungen laufen weiter). `TournamentState` hat `groups` statt `group`, `table`
+und `decider`. Die Spielpläne in `group.ts` nicht umsortieren, gespeicherte Turniere hängen an der Reihenfolge.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
+## 2026-12-25 – Lucas (Branch: claude/project-thread-3nl5ft)
+**Erledigt:** Neues Spiel: Spieler werden nur noch ausgewählt, die Wurfreihenfolge ändert man durch Gedrückthalten und
+Ziehen (`ReorderList`). Bis zu 12 Spieler bei X01 und Cricket, ab 9 scrollen die Spielerfelder seitlich zum aktiven Spieler
+und von Hand. Cricket am Handy scrollt seitlich, statt die Dart-Kacheln auszublenden. Statistik: höchster Average eines
+einzelnen Spiels bei X01 und Cricket.
+**Entscheidungen:** Neu ausgewählte Spieler stehen alphabetisch, eine von Hand geänderte Reihenfolge bleibt erhalten.
+Beim Ziehen ändert sich die Liste erst beim Loslassen, weil iOS die Berührung verliert, wenn die Zeile im DOM umzieht.
+Die ersten 8 Spielerfelder bei X01 stehen wie bisher, 9 bis 12 rechts daneben. `X01Stats` hat zusätzlich `bestAverage`,
+`CricketStats` `bestMarksPerRound`. Keine Änderung an gespeicherten Daten.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, das Ziehen bitte auf dem iPad testen.
+**Nächster Schritt:** Turnier bis 12 Spieler mit zwei Gruppen.
+
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-9qgjss)
 **Erledigt:** Knopf für Hell- und Dunkelmodus auf den vier Hauptseiten und im Spiel. Averages mit zwei Nachkommastellen,
 in der Statistik mit Ø. Matches und Legs dort als „5 von 8 gewonnen · 63 %“.

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
+import ReorderList from '../components/ReorderList'
 import Segmented from '../components/Segmented'
 import Sheet from '../components/Sheet'
 import { emptyRounds, emptySlots, fillRandomly, getSlotsError } from '../logic/bracket'
 import { getGroupPairs } from '../logic/group'
-import type { BracketSize, BracketSlot, GameConfig, Id, MatchFormat, Player, Playoff, Tournament } from '../logic/model'
+import type { BracketSize, BracketSlot, GameConfig, GroupPlan, Id, MatchFormat, Player, Playoff, Tournament } from '../logic/model'
+import { moveItem } from '../logic/order'
+import { shuffle } from '../logic/shuffle'
 import { getPlayers, getTournaments, newId, saveTournament } from '../storage/db'
 
 /** Zeile zum An- und Abwählen eines Spielers, höchstens `max`. */
@@ -24,6 +27,8 @@ function playerToggle(player: Player, chosen: Id[], onChange: (ids: Id[]) => voi
   )
 }
 
+const newPlan = (playerIds: Id[]): GroupPlan => ({ playerIds, matchIds: getGroupPairs(playerIds).map(() => null), deciderId: null })
+
 const PLAYOFF_SIZE = { none: 0, final: 2, semifinal: 4 } as const
 
 export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: (id: Id) => void; onCancel: () => void }) {
@@ -35,7 +40,8 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   const [chosen, setChosen] = useState<Id[]>([]) // Spieler für das Auffüllen
   const [config, setConfig] = useState<GameConfig>({ mode: 'x01', startScore: 501, outRule: 'double' })
   const [format, setFormat] = useState<MatchFormat>({ legsToWinSet: 1, setsToWinMatch: 1 })
-  const [groupIds, setGroupIds] = useState<Id[]>([])
+  const [twoGroups, setTwoGroups] = useState(false)
+  const [groupIds, setGroupIds] = useState<Id[]>([]) // bei zwei Gruppen erst A, dann B
   const [groupFormat, setGroupFormat] = useState<MatchFormat>({ legsToWinSet: 2, setsToWinMatch: 1 })
   const [playoff, setPlayoff] = useState<Playoff>('final')
 
@@ -50,11 +56,15 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   const freeCount = slots.filter((s) => s.type === 'empty').length
   const isGroup = type === 'group'
   const hasThirdPlace = thirdPlace && !(isGroup && playoff === 'none')
+  const maxPlayers = twoGroups ? 12 : 6
+  const sizeA = twoGroups ? Math.ceil(groupIds.length / 2) : groupIds.length
+  const groups = twoGroups ? [groupIds.slice(0, sizeA), groupIds.slice(sizeA)] : [groupIds]
+  const groupMatches = groups.reduce((sum, { length: n }) => sum + (n * (n - 1)) / 2, 0)
   const error = getError()
 
   function getError(): string | null {
     const count = isGroup ? groupIds.length : slots.filter((s) => s.type === 'player').length
-    if (isGroup && count < 3) return 'Wähle 3 oder 4 Spieler.'
+    if (isGroup && count < (twoGroups ? 6 : 3)) return `Wähle ${twoGroups ? '6 bis 12' : '3 bis 6'} Spieler.`
     const slotsError = isGroup ? null : getSlotsError(slots)
     if (slotsError) return slotsError
     if (isGroup && playoff === 'semifinal' && count < 4) return 'Das Halbfinale braucht 4 Spieler.'
@@ -67,6 +77,12 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
     setType(next)
     setThirdPlace(next === 'group')
     setFormat({ legsToWinSet: next === 'group' ? 3 : 1, setsToWinMatch: 1 })
+  }
+
+  function changeGroups(two: boolean) {
+    setTwoGroups(two)
+    setPlayoff(two ? 'semifinal' : 'final')
+    if (!two) setGroupIds(groupIds.slice(0, 6))
   }
 
   const label = (slot: BracketSlot) => {
@@ -99,7 +115,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
             size: PLAYOFF_SIZE[playoff],
             slots: emptySlots(PLAYOFF_SIZE[playoff]),
             rounds: emptyRounds(PLAYOFF_SIZE[playoff]),
-            group: { playerIds: groupIds, format: groupFormat, playoff, matchIds: getGroupPairs(groupIds).map(() => null), deciderId: null },
+            group: { ...newPlan(groups[0]), format: groupFormat, playoff, ...(twoGroups && { second: newPlan(groups[1]) }) },
           }
         : { size, slots, rounds: emptyRounds(size) }),
       ...(hasThirdPlace && { thirdPlace: null }),
@@ -145,8 +161,16 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
               {typeSelect}
               <li>
                 <Segmented
+                  label="Gruppen"
+                  options={{ one: 'Eine Gruppe', two: 'Zwei Gruppen' }}
+                  value={twoGroups ? 'two' : 'one'}
+                  onChange={(value) => changeGroups(value === 'two')}
+                />
+              </li>
+              <li>
+                <Segmented
                   label="Nach der Gruppe"
-                  options={{ none: 'Nur Tabelle', final: 'Finale', semifinal: 'Halbfinale' }}
+                  options={twoGroups ? { final: 'Finale', semifinal: 'Halbfinale' } : { none: 'Nur Tabelle', final: 'Finale', semifinal: 'Halbfinale' }}
                   value={playoff}
                   onChange={setPlayoff}
                 />
@@ -157,11 +181,28 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
             {startButton}
           </section>
           <section>
-            <h2 className="list-title">Spieler (3 oder 4)</h2>
+            <h2 className="list-title">Spieler ({twoGroups ? '6 bis 12' : '3 bis 6'})</h2>
             <ul className="list">
-              {players.map((p) => playerToggle(p, groupIds, setGroupIds, 4))}
+              {players.map((p) => playerToggle(p, groupIds, setGroupIds, maxPlayers))}
             </ul>
-            <h2 className="list-title">Länge der Gruppenspiele</h2>
+            {twoGroups && groupIds.length >= 6 && (
+              <>
+                <h2 className="list-title">Gruppen A und B: Namen gedrückt halten und ziehen</h2>
+                <ReorderList
+                  items={groupIds.map((id) => ({ id, name: players.find((p) => p.id === id)?.name ?? '' }))}
+                  onMove={(from, to) => setGroupIds(moveItem(groupIds, from, to))}
+                  label={(i) => (i < sizeA ? `A${i + 1}` : `B${i - sizeA + 1}`)}
+                />
+                <ul className="list">
+                  <li>
+                    <button className="accent" onClick={() => setGroupIds(shuffle(groupIds))}>
+                      Gruppen auslosen
+                    </button>
+                  </li>
+                </ul>
+              </>
+            )}
+            <h2 className="list-title">Länge der Gruppenspiele{groupMatches > 0 && ` (${groupMatches} Spiele)`}</h2>
             <FormatSettings format={groupFormat} onFormat={setGroupFormat} />
             {playoff !== 'none' && (
               <>

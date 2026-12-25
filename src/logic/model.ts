@@ -86,14 +86,20 @@ export type BracketSlot =
 /** Was nach der Gruppe kommt: nur die Tabelle, direkt das Finale oder Halbfinale und Finale. */
 export type Playoff = 'none' | 'final' | 'semifinal'
 
-export interface Group {
-  playerIds: Id[] // 3 oder 4
-  format: MatchFormat
-  playoff: Playoff
+export interface GroupPlan {
+  playerIds: Id[] // 3 bis 6
   /** Ein Eintrag je Paarung aus getGroupPairs(), null = noch nicht gestartet. */
   matchIds: (Id | null)[]
   /** Entscheidungsleg, wenn die Tabelle Spieler nicht trennen kann. */
   deciderId: Id | null
+}
+
+export interface Group extends GroupPlan {
+  format: MatchFormat
+  /** Mit zwei Gruppen nicht 'none'. */
+  playoff: Playoff
+  /** Gruppe B. Fehlt, wenn alle in einer Gruppe spielen. */
+  second?: GroupPlan
 }
 
 export interface Tournament {

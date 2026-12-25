@@ -1,4 +1,4 @@
-// Gruppenphase: Spielplan jeder gegen jeden und Tabelle. Eine Gruppe hat 3 oder 4 Spieler.
+// Gruppenphase: Spielplan jeder gegen jeden und Tabelle. Eine Gruppe hat 3 bis 6 Spieler.
 
 import type { BracketSlot, Id, Playoff } from './model'
 
@@ -16,15 +16,20 @@ export interface TableRow {
   legsLost: number
 }
 
-/** Paarungen als Index der Spieler. Der erste wirft an, die Anwürfe sind möglichst gleich verteilt. */
+/**
+ * Paarungen als Index der Spieler. Der erste wirft an, die Anwürfe sind möglichst gleich verteilt.
+ * Reihenfolge nicht ändern: Gespeicherte Turniere ordnen ihre Matches darüber zu.
+ */
 const SCHEDULES = [
   [[0, 1], [1, 2], [2, 0]],
   [[0, 1], [2, 3], [2, 0], [3, 1], [0, 3], [1, 2]],
+  [[0, 1], [2, 3], [4, 0], [1, 2], [3, 4], [0, 2], [1, 3], [2, 4], [3, 0], [4, 1]],
+  [[0, 1], [3, 2], [5, 4], [2, 0], [4, 1], [5, 3], [4, 0], [1, 3], [2, 5], [0, 3], [1, 5], [2, 4], [0, 5], [1, 2], [3, 4]],
 ]
 
 export function getGroupPairs(playerIds: Id[]): Id[][] {
   const schedule = SCHEDULES.find((pairs) => pairs.length === (playerIds.length * (playerIds.length - 1)) / 2)
-  if (!schedule) throw new Error('Eine Gruppe hat 3 oder 4 Spieler')
+  if (!schedule) throw new Error('Eine Gruppe hat 3 bis 6 Spieler')
   return schedule.map((pair) => pair.map((i) => playerIds[i]))
 }
 
@@ -59,7 +64,10 @@ export function getTable(playerIds: Id[], results: GroupResult[], decider: Id[] 
   }
 }
 
-/** Plätze der Endrunde für den Turnierbaum. `ranking` ist die fertige Tabelle. Im Halbfinale 1. gegen 4. und 2. gegen 3. */
+/** Setzliste der Endrunde: die fertige Tabelle, bei zwei Gruppen abwechselnd 1. A, 1. B, 2. A, 2. B. */
+export const getSeeds = ([a, b]: Id[][]): Id[] => (b ? [a[0], b[0], a[1], b[1]] : a)
+
+/** Plätze der Endrunde für den Turnierbaum. `ranking` ist die Setzliste. Im Halbfinale 1. gegen 4. und 2. gegen 3. */
 export function getPlayoffSlots(ranking: Id[], playoff: Playoff): BracketSlot[] {
   const places = { none: [], final: [0, 1], semifinal: [0, 3, 1, 2] }[playoff]
   return places.map((i) => ({ type: 'player', playerId: ranking[i] }))

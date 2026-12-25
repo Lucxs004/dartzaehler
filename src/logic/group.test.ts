@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getGroupPairs, getPlayoffSlots, getTable, type GroupResult } from './group'
+import { getGroupPairs, getPlayoffSlots, getSeeds, getTable, type GroupResult } from './group'
 
 /** "ab 2:1" = a gegen b, 2:1 Legs. */
 const result = (text: string): GroupResult => {
@@ -12,7 +12,7 @@ const table = (players: string, results: string[], decider = '') => {
   return { order: rows.map((r) => r.playerId).join(''), tied: tied.join(''), rows }
 }
 
-it.each(['abc', 'abcd'])('lässt bei %s jeden einmal gegen jeden spielen', (players) => {
+it.each(['abc', 'abcd', 'abcde', 'abcdef'])('lässt bei %s jeden einmal gegen jeden spielen', (players) => {
   const pairs = getGroupPairs([...players])
   const n = players.length
   expect(new Set(pairs.map((p) => p.toSorted().join(''))).size).toBe((n * (n - 1)) / 2)
@@ -23,7 +23,7 @@ it.each(['abc', 'abcd'])('lässt bei %s jeden einmal gegen jeden spielen', (play
 
 it('lehnt andere Gruppengrößen ab', () => {
   expect(() => getGroupPairs([...'ab'])).toThrow()
-  expect(() => getGroupPairs([...'abcde'])).toThrow()
+  expect(() => getGroupPairs([...'abcdefg'])).toThrow()
 })
 
 describe('getTable', () => {
@@ -61,4 +61,16 @@ it('setzt die Endrunde nach der Tabelle', () => {
   expect(ids('none')).toBe('')
   expect(ids('final')).toBe('ab')
   expect(ids('semifinal')).toBe('adbc')
+})
+
+it.each(['abcde', 'abcdef'])('lässt bei %s niemanden zweimal hintereinander spielen', (players) => {
+  const pairs = getGroupPairs([...players])
+  expect(pairs.slice(1).filter((pair, i) => pair.some((id) => pairs[i].includes(id)))).toEqual([])
+})
+
+it('setzt bei zwei Gruppen jeden Sieger gegen den Zweiten der anderen Gruppe', () => {
+  const seeds = getSeeds([[...'abc'], [...'xyz']])
+  const ids = (playoff: 'final' | 'semifinal') => getPlayoffSlots(seeds, playoff).map((s) => s.type === 'player' && s.playerId).join('')
+  expect(ids('semifinal')).toBe('ayxb')
+  expect(ids('final')).toBe('ax')
 })

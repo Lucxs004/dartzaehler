@@ -18,6 +18,7 @@ export interface X01Stats {
   legWins: number
   legWinRate: number | null
   average: number | null
+  bestAverage: number | null // bestes Match
   first9Average: number | null
   checkoutRate: number | null
   highestFinish: number | null
@@ -28,6 +29,7 @@ export interface X01Stats {
   ranges: { from60: number; from100: number; from140: number; max180: number }
 }
 
+const max = (values: number[]) => (values.length ? Math.max(...values) : null)
 const ratio = (a: number, b: number) => (b ? a / b : null)
 const isDoubleAttempt = (rest: number) => rest === 50 || (rest <= 40 && rest % 2 === 0)
 
@@ -36,6 +38,7 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
   let matches = 0, matchWins = 0, legs = 0
   let points = 0, darts = 0, first9Points = 0, first9Darts = 0
   let doubleAttempts = 0, checkouts = 0
+  const averages: number[] = [] // je Match
   const turns: number[] = []
   const finishes: number[] = []
   const wonLegs: number[] = [] // Darts je gewonnenem Leg
@@ -46,7 +49,9 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
     matches++
     if (match.winnerId === playerId) matchWins++
 
-    const { legWinners } = getMatchState(match, all)
+    const { players, legWinners } = getMatchState(match, all)
+    const player = players.find((p) => p.id === playerId)!
+    if (player.darts > 0) averages.push((player.points * 3) / player.darts)
     for (const [i, leg] of groupBy(all, (d) => `${d.setNo}-${d.legNo}`).entries()) {
       legs++
       const own = leg.filter((d) => d.playerId === playerId)
@@ -71,7 +76,6 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
     }
   }
 
-  const max = (values: number[]) => (values.length ? Math.max(...values) : null)
   const count = (from: number, to: number) => turns.filter((t) => t >= from && t <= to).length
 
   return {
@@ -82,6 +86,7 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
     legWins: wonLegs.length,
     legWinRate: ratio(wonLegs.length, legs),
     average: ratio(points * 3, darts),
+    bestAverage: max(averages),
     first9Average: ratio(first9Points * 3, first9Darts),
     checkoutRate: ratio(checkouts, doubleAttempts),
     highestFinish: max(finishes),
@@ -100,11 +105,13 @@ export interface CricketStats {
   legWins: number
   legWinRate: number | null
   marksPerRound: number | null
+  bestMarksPerRound: number | null // bestes Match
   bestRound: number | null // Marks
 }
 
 export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
   let matches = 0, matchWins = 0, legs = 0, legWins = 0, marks = 0, darts = 0, bestRound = 0
+  const averages: number[] = [] // je Match
   for (const { match, darts: all } of games) {
     if (match.status !== 'finished' || match.config.mode !== 'cricket' || !match.playerIds.includes(playerId)) continue
     const { players, legWinners } = getMatchState(match, all)
@@ -113,6 +120,7 @@ export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
     if (match.winnerId === playerId) matchWins++
     marks += player.points
     darts += player.darts
+    if (player.darts > 0) averages.push((player.points * 3) / player.darts)
     bestRound = Math.max(bestRound, player.highestTurn)
     legs += legWinners.length
     legWins += legWinners.filter((id) => id === playerId).length
@@ -125,6 +133,7 @@ export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
     legWins,
     legWinRate: ratio(legWins, legs),
     marksPerRound: ratio(marks * 3, darts),
+    bestMarksPerRound: max(averages),
     bestRound: matches ? bestRound : null,
   }
 }

@@ -75,6 +75,7 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
   const name = (id: Id) => players.find((p) => p.id === id)?.name
   const x01Rows: Row[] = [
     ['Average', average(s.average)],
+    ['Höchster Average in einem Spiel', average(s.bestAverage)],
     ['First-9-Average', average(s.first9Average)],
     ['Doppelquote', percent(s.checkoutRate)],
     ['Matches', wins(s.matchWins, s.matches, s.matchWinRate)],
@@ -87,6 +88,7 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
   ]
   const cricketRows: Row[] = [
     ['Marks pro Runde', average(c.marksPerRound)],
+    ['Höchster Average in einem Spiel', average(c.bestMarksPerRound)],
     ['Beste Runde', c.bestRound === null ? '–' : `${c.bestRound} Marks`],
     ['Matches', wins(c.matchWins, c.matches, c.matchWinRate)],
     ['Legs', wins(c.legWins, c.legs, c.legWinRate)],

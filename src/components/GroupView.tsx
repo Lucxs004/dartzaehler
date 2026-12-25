@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import type { Pairing } from '../logic/bracket'
 import type { Id, Playoff } from '../logic/model'
-import type { TournamentState } from '../logic/tournament'
+import type { GroupState, TournamentState } from '../logic/tournament'
 
 interface Props {
   state: TournamentState
@@ -11,12 +12,18 @@ interface Props {
   onSelect: (pairing: Pairing) => void
 }
 
+/** Beschriftung der Setzliste, solange die Tabelle noch offen ist. */
 const RANKS = ['1. der Gruppe', '2. der Gruppe', '3. der Gruppe', '4. der Gruppe']
+const RANKS_TWO = ['1. Gruppe A', '1. Gruppe B', '2. Gruppe A', '2. Gruppe B']
 
-/** Tabelle, Endspiele und Gruppenspiele. */
+/** Tabellen, Endspiele und Gruppenspiele. */
 export default function GroupView({ state, playoff, names, score, onSelect }: Props) {
-  const { table, group, decider, bracket, thirdPlace, next } = state
+  const { groups, bracket, thirdPlace, next } = state
+  const two = groups.length > 1
+  const ranks = two ? RANKS_TWO : RANKS
   const hasSemifinal = playoff === 'semifinal'
+  /** So viele kommen je Gruppe weiter. */
+  const qualified = { none: 0, final: 2, semifinal: 4 }[playoff] / groups.length
 
   /** `open` beschriftet Plätze, die noch nicht feststehen. */
   const row = (pairing: Pairing, open: string[] = []) => {
@@ -35,57 +42,88 @@ export default function GroupView({ state, playoff, names, score, onSelect }: Pr
     )
   }
 
-  const matchList = (title: string, rows: React.ReactNode) => (
+  const matchList = (title: string, rows: ReactNode) => (
     <>
       <h2 className="list-title">{title}</h2>
       <ul className="list">{rows}</ul>
     </>
   )
 
+  const groupName = (i: number) => (two ? ` Gruppe ${'AB'[i]}` : '')
+
+  const tableView = ({ table, decider }: GroupState, i: number) => (
+    <>
+      <h2 className="list-title">Tabelle{groupName(i)}</h2>
+      <table className="ranking">
+        <thead>
+          <tr>
+            <th />
+            <th>Spieler</th>
+            <th>Spiele</th>
+            <th>Siege</th>
+            <th>Legs</th>
+            <th>+/–</th>
+          </tr>
+        </thead>
+        <tbody>
+          {table.map((r, k) => (
+            <tr key={r.playerId} className={qualified < table.length && k < qualified ? 'won' : ''}>
+              <td>{k + 1}</td>
+              <td>{names.get(r.playerId)}</td>
+              <td>{r.played}</td>
+              <td>{r.wins}</td>
+              <td>
+                {r.legsWon}:{r.legsLost}
+              </td>
+              <td>{(r.legsWon - r.legsLost).toLocaleString('de', { signDisplay: 'exceptZero' })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {decider &&
+        matchList(
+          'Gleichstand: Entscheidungsleg',
+          <li>
+            <button className={decider === next ? 'next' : ''} onClick={() => onSelect(decider)}>
+              {decider.players.map((id) => names.get(id!)).join(', ')}
+            </button>
+          </li>,
+        )}
+    </>
+  )
+
+  const semifinals = hasSemifinal && matchList('Halbfinale', bracket[0].map((p, i) => row(p, i === 0 ? [ranks[0], ranks[3]] : [ranks[1], ranks[2]])))
+  const third = thirdPlace && matchList('Spiel um Platz 3', row(thirdPlace, hasSemifinal ? ['Verlierer 1', 'Verlierer 2'] : ranks.slice(2)))
+  const final = bracket.length > 0 && matchList('Finale', row(bracket.at(-1)![0], hasSemifinal ? ['Sieger 1', 'Sieger 2'] : ranks))
+  const matchesView = ({ pairings }: GroupState, i: number) => matchList(`Gruppenspiele${groupName(i)}`, pairings.map((p) => row(p)))
+
+  if (two) {
+    return (
+      <div className="columns">
+        {groups.map((g, i) => (
+          <section key={i}>{tableView(g, i)}</section>
+        ))}
+        <section>{semifinals || third}</section>
+        <section>
+          {semifinals && third}
+          {final}
+        </section>
+        {groups.map((g, i) => (
+          <section key={i}>{matchesView(g, i)}</section>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div className="columns">
       <section>
-        <h2 className="list-title">Tabelle</h2>
-        <table className="ranking">
-          <thead>
-            <tr>
-              <th />
-              <th>Spieler</th>
-              <th>Spiele</th>
-              <th>Siege</th>
-              <th>Legs</th>
-              <th>+/–</th>
-            </tr>
-          </thead>
-          <tbody>
-            {table.map((r, i) => (
-              <tr key={r.playerId} className={playoff === 'final' && i < 2 ? 'won' : ''}>
-                <td>{i + 1}</td>
-                <td>{names.get(r.playerId)}</td>
-                <td>{r.played}</td>
-                <td>{r.wins}</td>
-                <td>
-                  {r.legsWon}:{r.legsLost}
-                </td>
-                <td>{(r.legsWon - r.legsLost).toLocaleString('de', { signDisplay: 'exceptZero' })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {decider &&
-          matchList(
-            'Gleichstand: Entscheidungsleg',
-            <li>
-              <button className={decider === next ? 'next' : ''} onClick={() => onSelect(decider)}>
-                {decider.players.map((id) => names.get(id!)).join(', ')}
-              </button>
-            </li>,
-          )}
-        {hasSemifinal && matchList('Halbfinale', bracket[0].map((p, i) => row(p, i === 0 ? [RANKS[0], RANKS[3]] : [RANKS[1], RANKS[2]])))}
-        {thirdPlace && matchList('Spiel um Platz 3', row(thirdPlace, hasSemifinal ? ['Verlierer 1', 'Verlierer 2'] : RANKS.slice(2)))}
-        {bracket.length > 0 && matchList('Finale', row(bracket.at(-1)![0], hasSemifinal ? ['Sieger 1', 'Sieger 2'] : RANKS))}
+        {tableView(groups[0], 0)}
+        {semifinals}
+        {third}
+        {final}
       </section>
-      <section>{matchList('Gruppenspiele', group.map((p) => row(p)))}</section>
+      <section>{matchesView(groups[0], 0)}</section>
     </div>
   )
 }
