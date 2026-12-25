@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/bracket-logic)
+**Erledigt:** Issue #15: Turnierbaum in `src/logic/bracket.ts` (Freilose, zufälliges Auffüllen, Weiterrücken, Korrektur).
+**Entscheidungen:** Der Baum wird aus Plätzen und Match-Ergebnissen berechnet, Sieger werden nicht doppelt gespeichert.
+**Offen / Probleme:** Ein Baum braucht mindestens halb so viele Spieler wie Plätze, sonst träfen zwei Freilose aufeinander.
+**Nächster Schritt:** Issues #16 und #17.
+
 ## 2026-12-25 – Lucas (Branch: lucas/cricket)
 **Erledigt:** Issues #13 und #14: Cricket mit Tafel, Undo, Revanche und eigener Statistik (Marks pro Runde).
 **Entscheidungen:** Die Rundensumme zeigt bei Cricket die Marks (Vorgabe von Lucas), Punkte gehen in die Gesamtpunktzahl.

@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react'
 import Segmented from '../components/Segmented'
 import type { GameConfig, Id, Match, OutRule, Player } from '../logic/model'
+import { shuffle } from '../logic/shuffle'
 import { getPlayers, newId, saveMatch } from '../storage/db'
 
 const START_SCORES = Array.from({ length: 10 }, (_, i) => 101 + i * 100)
 const TO_WIN = Array.from({ length: 10 }, (_, i) => i + 1)
 const MAX_PLAYERS = 8
-
-function shuffle<T>(items: T[]): T[] {
-  const result = [...items]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
 
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
