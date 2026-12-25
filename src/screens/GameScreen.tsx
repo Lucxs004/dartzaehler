@@ -3,17 +3,20 @@ import CricketBoard from '../components/CricketBoard'
 import DartPad from '../components/DartPad'
 import Sheet from '../components/Sheet'
 import TurnDisplay from '../components/TurnDisplay'
+import { hasFollowing } from '../logic/bracket'
 import { suggestCheckout } from '../logic/checkout'
 import { createDartRecord, formatAverage, getMatchState, type PlayerState } from '../logic/match'
 import type { DartRecord, Id, Match } from '../logic/model'
 import { dartLabel, type Dart } from '../logic/x01'
-import { addDart, deleteMatch, getDarts, getMatch, getPlayers, newId, removeLastDart, saveMatch } from '../storage/db'
+import { addDart, deleteMatch, getDarts, getMatch, getPlayers, getTournament, newId, removeLastDart, saveMatch } from '../storage/db'
 import MatchSummary from './MatchSummary'
 
 interface Game {
   match: Match
   darts: DartRecord[]
   names: Map<Id, string>
+  /** Turnierspiel, auf dessen Ergebnis schon ein weiteres Spiel aufbaut. */
+  locked: boolean
 }
 
 interface Props {
@@ -29,13 +32,16 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   useWakeLock()
 
   useEffect(() => {
-    void Promise.all([getMatch(matchId), getDarts(matchId), getPlayers()]).then(([match, darts, players]) => {
-      if (match) setGame({ match, darts, names: new Map(players.map((p) => [p.id, p.name])) })
+    void Promise.all([getMatch(matchId), getDarts(matchId), getPlayers()]).then(async ([match, darts, players]) => {
+      if (!match) return
+      const tournament = match.tournamentId ? await getTournament(match.tournamentId) : undefined
+      const locked = match.winnerCorrected || (!!tournament && hasFollowing(tournament, matchId))
+      setGame({ match, darts, names: new Map(players.map((p) => [p.id, p.name])), locked })
     })
   }, [matchId])
 
   if (!game) return null
-  const { match, darts, names } = game
+  const { match, darts, names, locked } = game
   const state = getMatchState(match, darts)
   const active = state.players[state.active]
 
@@ -49,7 +55,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
       status: over ? 'finished' : 'running',
       finishedAt: over ? Date.now() : null,
     }
-    setGame({ match: next, darts: nextDarts, names })
+    setGame({ ...game!, match: next, darts: nextDarts })
     const changed = next.status !== match.status || next.winnerId !== match.winnerId
     const saveResult = changed ? saveMatch(next) : null
     Promise.all([saveDart, saveResult]).catch(() => setSaveFailed(true))
@@ -77,7 +83,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     const next: Match = { ...match, playOn: true, status: playOn ? 'running' : 'finished', finishedAt: playOn ? null : Date.now() }
     await saveMatch(next)
     setConfirmEnd(false)
-    setGame({ match: next, darts, names })
+    setGame({ ...game!, match: next })
   }
 
   async function rematch() {
@@ -95,13 +101,15 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
       <MatchSummary
         cricket={match.config.mode === 'cricket'}
         state={state}
+        winnerId={match.winnerId!}
+        corrected={match.winnerCorrected}
         names={names}
         showSets={showSets}
         onPlayOn={canPlayOn ? () => setPlayOn(true) : undefined}
-        onRematch={rematch}
+        onRematch={match.tournamentId ? undefined : rematch}
         onExit={onExit}
-        onUndo={undo}
-        onDiscard={discard}
+        onUndo={locked ? undefined : undo}
+        onDiscard={locked ? undefined : discard}
       />
     )
   }

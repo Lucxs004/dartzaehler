@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 import type { DartRecord, Player } from '../logic/model'
 import { setup } from '../logic/testUtils'
-import { addDart, deleteMatch, getDarts, getMatch, getPlayers, removeLastDart, saveMatch, savePlayer } from './db'
+import { addDart, deleteMatch, getDarts, getMatch, getPlayers, getTournament, removeLastDart, saveMatch, savePlayer, saveTournament } from './db'
 
 const dart = (matchId: string, seq: number): DartRecord => ({
   matchId,
@@ -57,4 +57,13 @@ it('löscht ein Match nur mit seinen eigenen Darts', async () => {
   expect(await getMatch('del')).toBeUndefined()
   expect(await getDarts('del')).toEqual([])
   expect(await getDarts('keep')).toHaveLength(1)
+})
+
+it('entfernt ein gelöschtes Match aus dem Turnierbaum', async () => {
+  const match = { ...setup(['p1', 'p2']), id: 'tm', tournamentId: 't' }
+  const { config, format } = match
+  await saveTournament({ id: 't', name: 'T', size: 4, config, format, slots: [], rounds: [['tm', 'x'], [null]], createdAt: 1 }, [match])
+  expect(await getMatch('tm')).toEqual(match)
+  await deleteMatch('tm')
+  expect((await getTournament('t'))?.rounds).toEqual([[null, 'x'], [null]])
 })

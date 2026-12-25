@@ -1,5 +1,6 @@
 // Datensicherung: alle Daten als eine JSON-Datei.
 
+import { getBracket } from '../logic/bracket'
 import { getMatchState } from '../logic/match'
 import { SCHEMA_VERSION, type BackupFile, type DartRecord } from '../logic/model'
 import { getAllDarts, getMatches, getPlayers, getTournaments, replaceAll } from './db'
@@ -31,7 +32,7 @@ function isConsistent({ schemaVersion, players, matches, darts, tournaments }: B
     if (!Number.isInteger(schemaVersion) || schemaVersion < 1) return false
     const isId = (id: unknown) => typeof id === 'string' && id !== ''
     if (!players.every((p) => isId(p.id) && typeof p.name === 'string')) return false
-    if (!tournaments.every((t) => isId(t.id))) return false
+    if (!tournaments.every((t) => isId(t.id) && t.slots.length === t.size && getBracket(t, matches).length > 0)) return false
 
     const playerIds = new Set(players.map((p) => p.id))
     const dartsByMatch = new Map<string, DartRecord[]>(matches.map((m) => [m.id, []]))

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { emptyRounds, emptySlots, fillRandomly, getBracket, getSlotsError, resetFollowing } from './bracket'
-import type { BracketSize, BracketSlot, Match } from './model'
+import { correctWinner, emptyRounds, emptySlots, fillRandomly, getBracket, getSlotsError, hasFollowing, resetFollowing } from './bracket'
+import type { BracketSize, BracketSlot, Match, Tournament } from './model'
 import { setup } from './testUtils'
 
 const player = (playerId: string): BracketSlot => ({ type: 'player', playerId })
@@ -60,4 +60,25 @@ it('setzt nach einer Korrektur nur die abhängigen Matches zurück', () => {
   const rounds = [['a', 'b', 'c', 'd'], ['e', 'f'], ['g']]
   expect(resetFollowing(rounds, 0, 2)).toEqual({ rounds: [['a', 'b', 'c', 'd'], ['e', null], [null]], removed: ['f', 'g'] })
   expect(resetFollowing(rounds, 2, 0).removed).toEqual([])
+})
+
+it('korrigiert den Sieger und bricht nur abhängige Matches ab', () => {
+  const { config, format } = setup(['x', 'y'])
+  const tournament: Tournament = {
+    id: 't', name: 'T', size: 4, config, format, createdAt: 0,
+    slots: ['x', 'y', 'c', 'd'].map(player),
+    rounds: [['m1', 'm2'], ['m3']],
+  }
+  const matches = [won('m1', 'x'), won('m2', 'c'), won('m3', 'x')]
+  expect(hasFollowing(tournament, 'm1')).toBe(true)
+  expect(hasFollowing(tournament, 'm3')).toBe(false)
+
+  const result = correctWinner(tournament, matches, 'm1')
+  expect(result.tournament.rounds).toEqual([['m1', 'm2'], [null]])
+  expect(result.changed).toMatchObject([
+    { id: 'm1', status: 'finished', winnerId: 'y', winnerCorrected: true },
+    { id: 'm3', status: 'aborted' },
+  ])
+  // Zweimal korrigiert ist wieder das echte Ergebnis.
+  expect(correctWinner(result.tournament, result.changed, 'm1').changed[0]).toMatchObject({ winnerId: 'x', winnerCorrected: false })
 })

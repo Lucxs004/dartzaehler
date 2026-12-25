@@ -397,6 +397,155 @@ small {
   font-weight: 600;
 }
 
+/* Turnier */
+
+.slots {
+  max-width: 700px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.open {
+  color: var(--text-2);
+}
+
+.tournament {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tournament header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tournament h1 {
+  margin: 0;
+  font-size: 22px;
+  text-align: center;
+}
+
+.tournament .wide {
+  margin: 0 auto;
+}
+
+/* Schmale Bildschirme: seitlich schieben */
+.bracket {
+  flex: 1;
+  display: flex;
+  gap: 24px;
+  padding: 0 2px; /* Platz für den Rahmen des nächsten Spiels */
+  overflow-x: auto;
+}
+
+.bracket section {
+  flex: 1 0 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bracket h2 {
+  margin: 0;
+  text-align: center;
+  max-width: none;
+}
+
+.pairing {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+}
+
+/* Linien zur nächsten Runde */
+.bracket section:not(:last-child) .pairing::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  width: 12px;
+  border: 2px solid var(--key-border);
+  border-left: none;
+}
+
+.bracket section:not(:last-child) .pairing:nth-of-type(odd)::after {
+  top: 50%;
+  bottom: 0;
+  border-bottom: none;
+}
+
+.bracket section:not(:last-child) .pairing:nth-of-type(even)::after {
+  top: 0;
+  bottom: 50%;
+  border-top: none;
+}
+
+.bracket section + section .pairing::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  width: 12px;
+  border-top: 2px solid var(--key-border);
+}
+
+.pairing button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 2px solid var(--key-border);
+  overflow: hidden;
+  font-size: 15px;
+  opacity: 1;
+}
+
+.pairing .next {
+  border-color: var(--green);
+  outline: 2px solid var(--green);
+}
+
+.pairing button > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 8px;
+}
+
+.pairing button > span + span {
+  border-top: 0.5px solid var(--line);
+}
+
+.pairing .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pairing .won {
+  background: color-mix(in srgb, var(--sand) 25%, transparent);
+  font-weight: 600;
+}
+
+.champion {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.champion svg {
+  color: var(--sand);
+}
+
 /* Spiel */
 
 .game {

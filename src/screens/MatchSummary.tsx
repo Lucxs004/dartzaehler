@@ -6,26 +6,29 @@ import type { Id } from '../logic/model'
 interface Props {
   cricket: boolean
   state: MatchState
+  winnerId: Id
+  corrected: boolean
   names: Map<Id, string>
   showSets: boolean
   onPlayOn?: () => void
-  onRematch: () => void
+  onRematch?: () => void
   onExit: () => void
-  onUndo: () => void
-  onDiscard: () => void
+  onUndo?: () => void
+  onDiscard?: () => void
 }
 
-export default function MatchSummary({ cricket, state, names, showSets, onPlayOn, onRematch, onExit, onUndo, onDiscard }: Props) {
+export default function MatchSummary({ cricket, state, winnerId, corrected, names, showSets, onPlayOn, onRematch, onExit, onUndo, onDiscard }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const { places, players } = state
-  const placed = places.map((id) => players.find((p) => p.id === id)!)
-  const ranking = [...placed, ...players.filter((p) => !places.includes(p.id))]
+  const order = [...new Set([winnerId, ...places, ...players.map((p) => p.id)])]
+  const ranking = order.map((id) => players.find((p) => p.id === id)!)
   // Mit nur einem offenen Spieler steht auch der letzte Platz fest.
   const hasPlace = (i: number) => i < places.length || places.length === players.length - 1
 
   return (
     <>
-      <h1>{names.get(places[0])} gewinnt</h1>
+      <h1>{names.get(winnerId)} gewinnt</h1>
+      {corrected && <p className="list-title">Sieger nachträglich korrigiert</p>}
       <table className="summary">
         <thead>
           <tr>
@@ -54,18 +57,24 @@ export default function MatchSummary({ cricket, state, names, showSets, onPlayOn
           Um Platz {places.length + 1} weiterspielen
         </button>
       )}
-      <button className="primary wide" onClick={onRematch}>
-        Revanche
-      </button>
-      <button className="wide" onClick={onExit}>
+      {onRematch && (
+        <button className="primary wide" onClick={onRematch}>
+          Revanche
+        </button>
+      )}
+      <button className={onRematch ? 'wide' : 'primary wide'} onClick={onExit}>
         Fertig
       </button>
-      <button className="wide" onClick={onUndo}>
-        Letzten Dart zurücknehmen
-      </button>
-      <button className="wide danger" onClick={() => setConfirmDiscard(true)}>
-        Spiel verwerfen
-      </button>
+      {onUndo && (
+        <button className="wide" onClick={onUndo}>
+          Letzten Dart zurücknehmen
+        </button>
+      )}
+      {onDiscard && (
+        <button className="wide danger" onClick={() => setConfirmDiscard(true)}>
+          Spiel verwerfen
+        </button>
+      )}
       {confirmDiscard && (
         <Sheet title="Spiel verwerfen?" onClose={() => setConfirmDiscard(false)}>
           <p>Es verschwindet endgültig aus Verlauf und Statistik.</p>
