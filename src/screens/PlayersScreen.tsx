@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ChevronRight, Plus } from 'lucide-react'
+import BackupSection from '../components/BackupSection'
 import Sheet from '../components/Sheet'
 import type { Player } from '../logic/model'
 import { getPlayers, newId, savePlayer } from '../storage/db'
@@ -9,9 +10,8 @@ export default function PlayersScreen() {
   const [editing, setEditing] = useState<Player | 'new'>()
   const players = allPlayers.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name, 'de'))
 
-  useEffect(() => {
-    void getPlayers().then(setAllPlayers)
-  }, [])
+  const load = () => void getPlayers().then(setAllPlayers)
+  useEffect(load, [])
 
   async function save(player: Player) {
     await savePlayer(player)
@@ -42,6 +42,7 @@ export default function PlayersScreen() {
           </button>
         </li>
       </ul>
+      <BackupSection onRestored={load} />
       {editing && (
         <PlayerSheet
           player={editing === 'new' ? undefined : editing}

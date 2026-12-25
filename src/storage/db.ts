@@ -1,7 +1,7 @@
 // Dauerhafter Speicher (IndexedDB). Nur Lesen und Schreiben, keine Spiellogik.
 
 import { openDB, type DBSchema } from 'idb'
-import { SCHEMA_VERSION, type DartRecord, type Id, type Match, type Player, type Tournament } from '../logic/model'
+import { SCHEMA_VERSION, type BackupFile, type DartRecord, type Id, type Match, type Player, type Tournament } from '../logic/model'
 
 interface Schema extends DBSchema {
   players: { key: Id; value: Player }
@@ -61,4 +61,22 @@ export async function removeLastDart(matchId: Id): Promise<DartRecord | undefine
   await cursor?.delete()
   await tx.done
   return cursor?.value
+}
+
+/** Ersetzt den gesamten Datenbestand in einer Transaktion: entweder alles oder nichts. */
+export async function replaceAll(data: Pick<BackupFile, 'players' | 'matches' | 'darts' | 'tournaments'>) {
+  const tx = (await db).transaction(['players', 'matches', 'darts', 'tournaments'], 'readwrite')
+  const requests: Promise<unknown>[] = []
+  try {
+    for (const name of tx.objectStoreNames) requests.push(tx.objectStore(name).clear())
+    for (const p of data.players) requests.push(tx.objectStore('players').put(p))
+    for (const m of data.matches) requests.push(tx.objectStore('matches').put(m))
+    for (const d of data.darts) requests.push(tx.objectStore('darts').put(d))
+    for (const t of data.tournaments) requests.push(tx.objectStore('tournaments').put(t))
+    await Promise.all([...requests, tx.done])
+  } catch (e) {
+    if (!tx.error) tx.abort()
+    await Promise.allSettled([...requests, tx.done])
+    throw e
+  }
 }
