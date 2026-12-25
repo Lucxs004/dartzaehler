@@ -15,6 +15,7 @@ export interface PlayerState {
   bust: boolean
   points: number // abgeschlossene Aufnahmen im ganzen Match, für den Average
   darts: number
+  highestTurn: number
 }
 
 export interface MatchState {
@@ -27,6 +28,10 @@ export interface MatchState {
   winnerId: Id | null
 }
 
+/** Durchschnitt pro 3 Darts, z. B. "60,4". */
+export const formatAverage = ({ points, darts }: PlayerState) =>
+  darts ? ((points / darts) * 3).toFixed(1).replace('.', ',') : '–'
+
 const sum = (darts: Dart[]) => darts.reduce((total, d) => total + dartValue(d), 0)
 
 export function getMatchState(match: Match, darts: Dart[]): MatchState {
@@ -35,7 +40,7 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
   const count = match.playerIds.length
 
   const players = match.playerIds.map(
-    (id): PlayerState => ({ id, rest: startScore, legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0 }),
+    (id): PlayerState => ({ id, rest: startScore, legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, highestTurn: 0 }),
   )
   const state: MatchState = { players, active: 0, setNo: 1, legNo: 1, newTurn: true, winnerId: null }
   let legsPlayed = 0
@@ -59,6 +64,7 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
     if (!state.newTurn) continue
     p.points += p.turnSum
     p.darts += p.turn.length
+    p.highestTurn = Math.max(p.highestTurn, p.turnSum)
 
     if (result.won) {
       p.legs++

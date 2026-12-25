@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/match-summary)
+**Erledigt:** Issue #10: Pausieren, Beenden mit Rückfrage, Zusammenfassung, Revanche, Siegdart zurücknehmen.
+**Entscheidungen:** „Beenden“ setzt das Match auf `aborted`, es zählt nicht für die Statistik.
+**Offen / Probleme:** –
+**Nächster Schritt:** Layout für iPad im Querformat, danach Meilenstein 3.
+
 ## 2026-12-25 – Lucas (Branch: lucas/x01-game)
 **Erledigt:** Issues #7, #8 und #9: X01 ist spielbar (Setup, Eingabefeld, Summe der Runde, Spielbildschirm). Im Browser mit
 1, 2 und 8 Spielern geprüft, in 375 × 812, 375 × 667 und 1180 × 820.

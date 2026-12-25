@@ -36,7 +36,7 @@ describe('getMatchState', () => {
   it('zeigt Darts und Summe der Runde, bis der Spieler wieder dran ist', () => {
     const match = setup(['a', 'b'], { startScore: 501 })
     let s = getMatchState(match, parse('T20 20 1'))
-    expect(s.players[0]).toMatchObject({ rest: 420, turnSum: 81, points: 81, darts: 3 })
+    expect(s.players[0]).toMatchObject({ rest: 420, turnSum: 81, points: 81, darts: 3, highestTurn: 81 })
     expect(s.players[0].turn).toHaveLength(3)
     expect(s.active).toBe(1)
     s = getMatchState(match, parse(`T20 20 1 ${MISS}`))

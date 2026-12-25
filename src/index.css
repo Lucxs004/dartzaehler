@@ -310,8 +310,47 @@ small {
 
 .back {
   background: none;
-  color: var(--green);
   padding: 0;
+}
+
+.back:not(.danger) {
+  color: var(--green);
+}
+
+.summary {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto 24px;
+  border-collapse: collapse;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary :is(th, td) {
+  padding: 12px 8px;
+  text-align: right;
+  font-weight: 400;
+}
+
+.summary th:first-child {
+  padding-left: 16px;
+  text-align: left;
+}
+
+.summary thead {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.summary tbody tr {
+  border-top: 0.5px solid var(--line);
+}
+
+.summary .winner :is(th, td) {
+  background: color-mix(in srgb, var(--sand) 25%, transparent);
+  font-weight: 600;
 }
 
 /* Spiel */

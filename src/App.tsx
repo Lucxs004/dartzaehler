@@ -27,7 +27,7 @@ export default function App() {
   if (matchId) {
     return (
       <main>
-        <GameScreen matchId={matchId} onExit={() => setMatchId(undefined)} />
+        <GameScreen key={matchId} matchId={matchId} onOpen={openMatch} onExit={() => setMatchId(undefined)} />
       </main>
     )
   }
