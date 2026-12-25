@@ -879,7 +879,8 @@ main > .theme {
 }
 
 .turn strong {
-  grid-column: 1 / -1;
+  grid-column: 1 / 4; /* mittig unter dem zweiten Dart */
+  text-align: center;
   font-size: 1.3em;
   line-height: 1.1;
 }

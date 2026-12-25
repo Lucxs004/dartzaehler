@@ -16,6 +16,14 @@ Vorlage:
 ---
 
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-q0g1ox)
+**Erledigt:** Die Summe der Aufnahme steht mittig unter dem zweiten Dart. Bei der Revanche beginnt der Verlierer.
+**Entscheidungen:** Bei mehr als 2 Spielern gilt die umgekehrte Platzierung, der Sieger wirft zuletzt
+(`getRematchOrder` in `match.ts`). Sind nicht alle Plätze ausgespielt, zählen Sets, Legs und der Stand im letzten Leg. Handy quer unverändert:
+Summe meist rechts neben den Darts.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
+## 2026-12-25 – Lucas (Branch: claude/project-thread-q0g1ox)
 **Erledigt:** Nach dem Spiel (und beim Öffnen aus dem Verlauf) steht unter den Knöpfen die Statistik dieses Spiels, eine
 Spalte je Spieler. Der Tab „Statistik“ zeigt wieder den zuletzt gewählten Spieler, auch nach einem Neustart der App.
 **Entscheidungen:** Beschriftung und Format der Werte stehen für beide Stellen in `src/statsRows.ts`. Für ein einzelnes

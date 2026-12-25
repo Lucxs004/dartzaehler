@@ -1,9 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { createDartRecord, getMatchState } from './match'
+import { createDartRecord, getMatchState, getRematchOrder } from './match'
 import { parse, play, setup } from './testUtils'
 
 const MISS = '0 0 0'
 const WIN = 'T20 1 D20' // 101 mit 3 Darts
+
+describe('getRematchOrder', () => {
+  it('lässt den Verlierer beginnen, auch wenn er schon begonnen hatte', () => {
+    const match = setup(['a', 'b'])
+    expect(getRematchOrder(getMatchState(match, parse(WIN)))).toEqual(['b', 'a'])
+    expect(getRematchOrder(getMatchState(match, parse(`${MISS} ${WIN}`)))).toEqual(['a', 'b'])
+  })
+
+  it('kehrt bei mehr Spielern die Platzierung um', () => {
+    const match = setup(['a', 'b', 'c', 'd'])
+    const darts = parse(`20 0 0 ${MISS} 5 0 0 ${WIN}`)
+    // d gewinnt, Rest: a 81, b 101, c 96
+    expect(getRematchOrder(getMatchState(match, darts))).toEqual(['b', 'c', 'a', 'd'])
+    // Alle Plätze ausgespielt: a, b, dann bleibt c übrig
+    const all = getMatchState({ ...setup(['a', 'b', 'c']), playOn: true }, parse(`${WIN} ${WIN}`))
+    expect(getRematchOrder(all)).toEqual(['c', 'b', 'a'])
+  })
+
+  it('ändert allein nichts', () => {
+    expect(getRematchOrder(getMatchState(setup(['a']), parse(WIN)))).toEqual(['a'])
+  })
+})
 
 describe('getMatchState', () => {
   it('zeigt Darts und Summe der Runde, bis der Spieler wieder dran ist', () => {
