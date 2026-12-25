@@ -89,6 +89,8 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] **Anzeige pro Spieler: 3 Felder mit den Darts der letzten Aufnahme** (z. B. `T20 | 20 | 1`).
       Die Felder bleiben sichtbar, bis der Spieler das nächste Mal dran ist, dann werden sie
       geleert und neu gefüllt.
+- [ ] **Summe der Aufnahme:** Nach dem letzten Dart steht neben den 3 Feldern die Summe der Runde
+      (z. B. `81`), bei Überwerfen „Bust“. Eingegeben wird immer jeder Dart einzeln, nie die Summe.
 - [ ] Undo (letzten Dart zurücknehmen, auch über Spielerwechsel hinweg)
 - [ ] Checkout-Vorschläge ab Rest ≤ 170 (bei Single-Out angepasst)
 - [ ] Laufendes Spiel überlebt App-Neustart
@@ -109,7 +111,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] Eingabe pro Dart, gleiche 3er-Anzeige wie bei X01, Undo
 
 **Modus 3 – Turnier (nur X01)**
-- [ ] K.-o.-Turnierbaum, **max. 16 Spieler** (4 / 8 / 16 Plätze), Freilose bei ungerader Anzahl
+- [ ] K.-o.-Turnierbaum, **max. 16 Spieler** (4 / 8 / 16 Plätze), Freilose, wenn weniger Spieler als Plätze da sind
 - [ ] Turnier-Einstellungen einmal festlegen (Startpunktzahl, Single/Double-Out, Legs/Sets),
       gelten für alle Matches
 - [ ] **Spieler manuell setzen:** Platz im Baum antippen → Spieler aus Liste wählen
@@ -254,11 +256,29 @@ src/
 └─ screens/            # Start, Spieler, Spiel, Turnier, Statistik, Einstellungen
 ```
 
-**Datenmodell (Entwurf)**
-- `Player`: id, Name, Typ (`human` | `bot`, vorerst nur `human`), erstellt am
-- `Match`: id, Status (`laufend` | `pausiert` | `beendet` | `abgebrochen`), Spieler-IDs (in Wurfreihenfolge), Modus (`x01` | `cricket`), Startpunkte (101–1001), Out-Regel, Format (Legs/Sets), Sieger, Turnier-ID?, Zeitstempel
-- `Dart`: Match-ID, Leg-Nr., Spieler-ID, Aufnahme-Nr., Dart-Nr. (1–3), Segment, Multiplikator, Rest davor, Bust?
-- `Tournament`: id, Name, Größe (4/8/16), Plätze → Spieler-ID, Matches je Runde, Sieger
+**Datenmodell (final, Stand 25.12.2026)**
+
+Verbindlich sind die Typen in [`src/logic/model.ts`](src/logic/model.ts): `Player`, `Match`,
+`DartRecord`, `Tournament`, `BackupFile`.
+
+**Grundsatz:** Die Darts sind die einzige Quelle. Rest, Legs, Sets und Statistik werden daraus
+berechnet. Undo löscht den letzten Dart, danach wird neu gerechnet.
+
+Änderungen gegenüber dem Entwurf:
+
+| Punkt | Festlegung | Grund |
+|---|---|---|
+| Set-Nummer | `Dart` bekommt `setNo` | Leg 1 gibt es in jedem Set, die Leg-Nummer allein ist nicht eindeutig |
+| Reihenfolge | Laufende Nummer `seq` je Match | Eindeutiger Schlüssel, einfaches Undo |
+| Spieler löschen | Nur als gelöscht markiert (`deletedAt`) | Verlauf und Statistik der Gegner bleiben vollständig |
+| Legs/Sets | Immer als „First to“ gespeichert | „Best of“ ist bei mehr als 2 Spielern nicht eindeutig |
+| Rest davor | Bei Cricket `null` | Dort gibt es keinen Rest |
+| Bust | Nur beim auslösenden Dart markiert | Frühere Darts müssen nicht nachträglich geändert werden |
+| Miss | Segment 0, Multiplikator 1 | Eine einzige Schreibweise für „daneben“ |
+| Turnierplätze | `empty`, `bye` oder Spieler | Freilos und noch nicht gesetzt sind unterscheidbar |
+| Turnierkorrektur | Ändert `Match.winnerId`, Folgematches werden `aborted` | Baum und Statistik zeigen denselben Sieger |
+| Statistik | Nur beendete Matches zählen | Abgebrochene Spiele verfälschen sonst die Werte |
+| Statuswerte | Englisch (`running`, `paused`, `finished`, `aborted`) | Konvention aus `CLAUDE.md` |
 
 ## 8. Auftrag an Claude Code
 

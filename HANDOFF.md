@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/datenmodell-ablaufplan)
+**Erledigt:** Git-Repo angelegt. Abschnitt 8 der `PROJEKTUEBERSICHT.md` abgearbeitet: Datenmodell final in
+`src/logic/model.ts`, Reihenfolge und Meilensteine in `ABLAUFPLAN.md`, 19 GitHub-Issues angelegt.
+**Entscheidungen:** Änderungen am Datenmodell siehe Tabelle in Abschnitt 7. Neue Anforderung: Nach jeder
+Aufnahme wird die Summe der Runde angezeigt. GitHub Pages wurde nach vorn gezogen (HTTPS nötig für Tests am Handy).
+**Offen / Probleme:** `npm audit` meldet 5 Schwachstellen, nur in Entwicklungspaketen (siehe Issue #3).
+**Nächster Schritt:** Issues #1, #2 und #3.
+
 ## 2026-12-25 – Lucas (Planung, kein Code)
 **Erledigt:** Funktionsumfang final geplant, festgehalten in `PROJEKTUEBERSICHT.md`
 (Modi X01 101–1001 / Cricket Standard / Turnier K.-o. bis 16, Eingabefeld, Statistiken, Design).
