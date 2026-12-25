@@ -3,7 +3,7 @@ import { Undo2 } from 'lucide-react'
 import type { Dart, Multiplier } from '../logic/x01'
 
 const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1)
-const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15]
+const CRICKET_NUMBERS = [15, 16, 17, 18, 19, 20]
 
 interface Props {
   /** Nur die Zielfelder von Cricket, alles andere ist ein Miss. */
