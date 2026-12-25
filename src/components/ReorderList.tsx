@@ -16,10 +16,12 @@ interface Drag {
 interface Props {
   items: { id: string; name: string }[]
   onMove: (from: number, to: number) => void
+  /** Beschriftung je Stelle, sonst 1, 2, 3 … */
+  label?: (position: number) => string
 }
 
-/** Nummerierte Liste: Zeile gedrückt halten und an die neue Stelle ziehen. */
-export default function ReorderList({ items, onMove }: Props) {
+/** Liste mit fester Beschriftung je Stelle: Zeile gedrückt halten und an die neue Stelle ziehen. */
+export default function ReorderList({ items, onMove, label = (position) => String(position + 1) }: Props) {
   const list = useRef<HTMLOListElement>(null)
   const touch = useRef<{ pointerId: number; startY: number; y: number; timer: number }>(undefined)
   const [drag, setDrag] = useState<Drag>()
@@ -104,7 +106,7 @@ export default function ReorderList({ items, onMove }: Props) {
         const shift = held ? drag.shift : drag ? (position - i) * drag.rowHeight : 0
         return (
           <li key={id} className={held ? 'held' : ''} style={drag && { transform: `translateY(${shift}px)` }} onPointerDown={(e) => press(e, i)}>
-            <strong>{position + 1}</strong>
+            <strong>{label(position)}</strong>
             <span>{name}</span>
             <GripVertical aria-hidden />
           </li>

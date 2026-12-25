@@ -1,6 +1,6 @@
 interface Props<T extends string> {
   label: string
-  options: Record<T, string>
+  options: Partial<Record<T, string>>
   value: T
   onChange: (value: T) => void
 }

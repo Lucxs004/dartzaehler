@@ -1,49 +1,61 @@
-// Ablauf eines Turniers: Gruppe, Entscheidungsleg, Turnierbaum und Spiel um Platz 3. Alles aus den Matches berechnet.
+// Ablauf eines Turniers: Gruppen, Entscheidungsleg, Turnierbaum und Spiel um Platz 3. Alles aus den Matches berechnet.
 
 import { emptySlots, getBracket, isPlayable, type Pairing } from './bracket'
-import { getGroupPairs, getPlayoffSlots, getTable, type TableRow } from './group'
+import { getGroupPairs, getPlayoffSlots, getSeeds, getTable, type TableRow } from './group'
 import type { MatchState } from './match'
-import type { Id, Match, Tournament } from './model'
+import type { GroupPlan, Id, Match, Tournament } from './model'
 
-export interface TournamentState {
-  group: Pairing[]
+export interface GroupState {
+  pairings: Pairing[]
   table: TableRow[]
   /** Ein Leg aller Spieler, die in der Tabelle nicht zu trennen sind. */
   decider: Pairing | null
+}
+
+export interface TournamentState {
+  groups: GroupState[] // keine, eine oder zwei
   bracket: Pairing[][]
   thirdPlace: Pairing | null
   next: Pairing | undefined
   championId: Id | null
 }
 
+const getPlans = ({ group }: Tournament): GroupPlan[] => (group ? [group, ...(group.second ? [group.second] : [])] : [])
+
+/** Ändert die Match-IDs aller Gruppen. `index` ist 0 für Gruppe A und 1 für Gruppe B. */
+function mapPlans({ group }: Tournament, change: (plan: GroupPlan, index: number) => Pick<GroupPlan, 'matchIds' | 'deciderId'>): Pick<Tournament, 'group'> {
+  if (!group) return {}
+  return { group: { ...group, ...change(group, 0), ...(group.second && { second: { ...group.second, ...change(group.second, 1) } }) } }
+}
+
 /** `states` enthält den Endstand jedes beendeten Matches. */
 export function getTournamentState(tournament: Tournament, matches: Match[], states: Map<Id, MatchState>): TournamentState {
   const { group: settings, rounds } = tournament
+  const plans = getPlans(tournament)
   const pairing = (players: (Id | null)[], matchId: Id | null): Pairing => {
     const match = matches.find((m) => m.id === matchId)
     return { players, bye: false, matchId, winnerId: match?.status === 'finished' ? match.winnerId : null }
   }
 
-  let group: Pairing[] = []
-  let table: TableRow[] = []
-  let decider: Pairing | null = null
-  let ranking: Id[] | null = null // steht erst nach der Gruppe fest
-  if (settings) {
-    group = getGroupPairs(settings.playerIds).map((players, i) => pairing(players, settings.matchIds[i]))
-    const results = group.flatMap(({ winnerId, matchId }, i) =>
-      winnerId ? [{ playerIds: group[i].players as Id[], winnerId, legWinners: states.get(matchId!)?.legWinners ?? [] }] : [],
+  const rankings: Id[][] = [] // nur Gruppen, deren Reihenfolge feststeht
+  const groups = plans.map((plan): GroupState => {
+    const pairings = getGroupPairs(plan.playerIds).map((players, i) => pairing(players, plan.matchIds[i]))
+    const results = pairings.flatMap(({ players, winnerId, matchId }) =>
+      winnerId ? [{ playerIds: players as Id[], winnerId, legWinners: states.get(matchId!)?.legWinners ?? [] }] : [],
     )
-    const deciderMatch = matches.find((m) => m.id === settings.deciderId)
+    const deciderMatch = matches.find((m) => m.id === plan.deciderId)
     const places = deciderMatch?.status === 'finished' ? (states.get(deciderMatch.id)?.places ?? []) : []
     const order = places.length > 0 ? [...places, ...deciderMatch!.playerIds.filter((id) => !places.includes(id))] : []
-    const { rows, tied } = getTable(settings.playerIds, results, order)
-    table = rows
-    if (results.length === group.length) {
+    const { rows, tied } = getTable(plan.playerIds, results, order)
+    let decider: Pairing | null = null
+    if (results.length === pairings.length) {
       const players = deciderMatch?.playerIds ?? tied
-      if (players.length > 0) decider = pairing(players, settings.deciderId)
-      if (tied.length === 0) ranking = rows.map((r) => r.playerId)
+      if (players.length > 0) decider = pairing(players, plan.deciderId)
+      if (tied.length === 0) rankings.push(rows.map((r) => r.playerId))
     }
-  }
+    return { pairings, table: rows, decider }
+  })
+  const ranking = settings && rankings.length === plans.length ? getSeeds(rankings) : null
 
   const slots = !settings ? tournament.slots : ranking ? getPlayoffSlots(ranking, settings.playoff) : emptySlots(tournament.size)
   const bracket = getBracket({ slots, rounds }, matches)
@@ -57,11 +69,12 @@ export function getTournamentState(tournament: Tournament, matches: Match[], sta
     if (!semifinals?.some((p) => p.bye)) thirdPlace = pairing(losers, tournament.thirdPlace)
   }
 
-  const order = [...group, decider, ...bracket.slice(0, -1).flat(), thirdPlace, ...(bracket.at(-1) ?? [])]
+  // Zwei Gruppen spielen abwechselnd
+  const longest = Math.max(0, ...groups.map((g) => g.pairings.length))
+  const groupOrder = Array.from({ length: longest }, (_, i) => groups.map((g) => g.pairings[i] ?? null)).flat()
+  const order = [...groupOrder, ...groups.map((g) => g.decider), ...bracket.slice(0, -1).flat(), thirdPlace, ...(bracket.at(-1) ?? [])]
   return {
-    group,
-    table,
-    decider,
+    groups,
     bracket,
     thirdPlace,
     next: order.find((p) => p !== null && isPlayable(p)) ?? undefined,
@@ -71,21 +84,23 @@ export function getTournamentState(tournament: Tournament, matches: Match[], sta
 
 /** Legt das Match einer Paarung an und trägt es im Turnier ein. */
 export function startMatch(tournament: Tournament, state: TournamentState, pairing: Pairing, id: Id, createdAt = Date.now()): { tournament: Tournament; match: Match } {
-  const { group } = tournament
   const pick = (p: Pairing | null, old: Id | null) => (p === pairing ? id : old)
-  const isGroupMatch = state.group.includes(pairing)
+  const isGroupMatch = state.groups.some((g) => g.pairings.includes(pairing))
   return {
     tournament: {
       ...tournament,
       rounds: tournament.rounds.map((ids, r) => ids.map((old, i) => pick(state.bracket[r][i], old))),
-      ...(group && { group: { ...group, matchIds: group.matchIds.map((old, i) => pick(state.group[i], old)), deciderId: pick(state.decider, group.deciderId) } }),
+      ...mapPlans(tournament, (plan, g) => ({
+        matchIds: plan.matchIds.map((old, i) => pick(state.groups[g].pairings[i], old)),
+        deciderId: pick(state.groups[g].decider, plan.deciderId),
+      })),
       ...(tournament.thirdPlace !== undefined && { thirdPlace: pick(state.thirdPlace, tournament.thirdPlace) }),
     },
     match: {
       id,
       status: 'running',
       config: tournament.config,
-      format: pairing === state.decider ? { legsToWinSet: 1, setsToWinMatch: 1 } : isGroupMatch ? group!.format : tournament.format,
+      format: state.groups.some((g) => g.decider === pairing) ? { legsToWinSet: 1, setsToWinMatch: 1 } : isGroupMatch ? tournament.group!.format : tournament.format,
       playerIds: pairing.players as Id[],
       winnerId: null,
       winnerCorrected: false,
@@ -98,28 +113,28 @@ export function startMatch(tournament: Tournament, state: TournamentState, pairi
 
 /** Entfernt Matches aus dem Turnier, ihre Paarungen sind danach wieder offen. */
 export function removeMatches(tournament: Tournament, removed: Id[]): Tournament {
-  const { group, thirdPlace } = tournament
+  const { thirdPlace } = tournament
   const keep = (id: Id | null) => (id && removed.includes(id) ? null : id)
   return {
     ...tournament,
     rounds: tournament.rounds.map((ids) => ids.map(keep)),
-    ...(group && { group: { ...group, matchIds: group.matchIds.map(keep), deciderId: keep(group.deciderId) } }),
+    ...mapPlans(tournament, (plan) => ({ matchIds: plan.matchIds.map(keep), deciderId: keep(plan.deciderId) })),
     ...(thirdPlace !== undefined && { thirdPlace: keep(thirdPlace) }),
   }
 }
 
 /** Schon angelegte Matches, die auf dem Ergebnis dieses Matches aufbauen. */
-export function getFollowing({ rounds, group, thirdPlace }: Tournament, matchId: Id): Id[] {
+export function getFollowing(tournament: Tournament, matchId: Id): Id[] {
+  const { rounds, thirdPlace } = tournament
+  const plan = getPlans(tournament).find((p) => p.matchIds.includes(matchId) || p.deciderId === matchId)
   const round = rounds.findIndex((ids) => ids.includes(matchId))
   let following: (Id | null | undefined)[] = []
   if (round >= 0) {
     const index = rounds[round].indexOf(matchId)
     following = rounds.flatMap((ids, r) => (r > round ? [ids[index >> (r - round)]] : []))
     if (round === rounds.length - 2) following.push(thirdPlace)
-  } else if (group?.matchIds.includes(matchId)) {
-    following = [group.deciderId, ...rounds.flat(), thirdPlace]
-  } else if (group?.deciderId === matchId) {
-    following = [...rounds.flat(), thirdPlace]
+  } else if (plan) {
+    following = [plan.deciderId === matchId ? null : plan.deciderId, ...rounds.flat(), thirdPlace]
   }
   return following.filter((id) => id != null)
 }

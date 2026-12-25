@@ -16,6 +16,16 @@ Vorlage:
 ---
 
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-3nl5ft)
+**Erledigt:** Gruppenphase mit bis zu 12 Spielern: eine Gruppe mit 3 bis 6 oder zwei Gruppen mit je 3 bis 6 Spielern.
+Gruppen auslosen oder Spieler durch Ziehen zuteilen (`ReorderList`).
+**Entscheidungen:** Bei zwei Gruppen Halbfinale über Kreuz (1. A gegen 2. B, 1. B gegen 2. A) oder direkt das Finale der
+Gruppensieger, „Nur Tabelle“ entfällt. Die Gruppen spielen abwechselnd. Neu im Datenmodell: `Group.second` (optional,
+gleiche Schema-Version, alte Turniere und Sicherungen laufen weiter). `TournamentState` hat `groups` statt `group`, `table`
+und `decider`. Die Spielpläne in `group.ts` nicht umsortieren, gespeicherte Turniere hängen an der Reihenfolge.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
+## 2026-12-25 – Lucas (Branch: claude/project-thread-3nl5ft)
 **Erledigt:** Neues Spiel: Spieler werden nur noch ausgewählt, die Wurfreihenfolge ändert man durch Gedrückthalten und
 Ziehen (`ReorderList`). Bis zu 12 Spieler bei X01 und Cricket, ab 9 scrollen die Spielerfelder seitlich zum aktiven Spieler
 und von Hand. Cricket am Handy scrollt seitlich, statt die Dart-Kacheln auszublenden. Statistik: höchster Average eines

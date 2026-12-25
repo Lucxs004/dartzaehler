@@ -491,7 +491,20 @@ main > .theme {
 }
 
 .tournament .wide {
+  position: sticky; /* bleibt beim Scrollen erreichbar */
+  bottom: 0;
   margin: 0 auto;
+}
+
+/* Gruppenphase ist lang: Der Sieger steht oben statt unter allen Spielen */
+.tournament:has(.columns) {
+  header {
+    order: -2;
+  }
+
+  .champion {
+    order: -1;
+  }
 }
 
 /* Schmale Bildschirme: seitlich schieben */
@@ -1058,14 +1071,6 @@ main > .theme {
 
 .pad:has(.triple[aria-pressed='true']) button:not(.double, .undo) {
   border-color: var(--red);
-}
-
-/* Hochformat: Der Knopf fürs nächste Turnierspiel bleibt beim Scrollen erreichbar */
-@media (orientation: portrait) {
-  .tournament .wide {
-    position: sticky;
-    bottom: 0;
-  }
 }
 
 /* Hochformat: ab 4 Spielern alles kompakter */

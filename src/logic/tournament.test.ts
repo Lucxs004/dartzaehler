@@ -37,7 +37,7 @@ function run(tournament: Tournament, winners: string[]) {
 it('spielt Gruppe, Platz 3 und Finale in dieser Reihenfolge', () => {
   const { played, state, matches } = run(withGroup('final', 2), [...'acabacbc'])
   expect(played).toEqual(['ab', 'cd', 'ca', 'db', 'ad', 'bc', 'bd', 'ac'])
-  expect(state).toMatchObject({ championId: 'c', next: undefined, decider: null })
+  expect(state).toMatchObject({ championId: 'c', next: undefined, groups: [{ decider: null }] })
   expect(matches[0].format).toEqual(groupFormat)
   expect(matches[7].format).toEqual(format)
 })
@@ -56,8 +56,8 @@ it('kürt ohne Endrunde den Tabellenersten', () => {
 it('trennt einen Gleichstand mit einem Entscheidungsleg', () => {
   // a schlägt b, b schlägt c, c schlägt a, alle schlagen d
   const open = run(withGroup('final', 2), [...'accbab'])
-  expect(open.state.next).toBe(open.state.decider)
-  expect(open.state.decider!.players).toEqual(['a', 'b', 'c'])
+  expect(open.state.next).toBe(open.state.groups[0].decider)
+  expect(open.state.groups[0].decider!.players).toEqual(['a', 'b', 'c'])
   expect(open.state.bracket[0][0].players).toEqual([null, null])
 
   const { state, matches, tournament } = run(withGroup('final', 2), [...'accbab', 'ca'])
@@ -94,4 +94,35 @@ it('setzt nach einer Korrektur in der Gruppe die ganze Endrunde zurück', () => 
   const { tournament, matches } = run(withGroup('final', 2), [...'acabacbc'])
   const result = correctWinner(tournament, matches, 'm2')
   expect(result.tournament).toMatchObject({ rounds: [[null]], thirdPlace: null, group: { matchIds: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'] } })
+})
+
+const twoGroups = (playoff: Playoff, size: 2 | 4): Tournament => {
+  const plan = (players: string) => ({ playerIds: [...players], matchIds: Array(3).fill(null), deciderId: null })
+  const base = withGroup(playoff, size)
+  return { ...base, group: { ...base.group!, ...plan('abc'), second: plan('xyz') } }
+}
+
+it('spielt zwei Gruppen abwechselnd, dann Halbfinale über Kreuz, Platz 3 und Finale', () => {
+  // Gruppe A: a vor b vor c, Gruppe B: z vor y vor x
+  const { played, state, tournament } = run(twoGroups('semifinal', 4), [...'aybzazabya'])
+  expect(played).toEqual(['ab', 'xy', 'bc', 'yz', 'ca', 'zx', 'ay', 'zb', 'yz', 'ab'])
+  expect(state).toMatchObject({ championId: 'a', next: undefined })
+  expect(tournament.group).toMatchObject({ matchIds: ['m0', 'm2', 'm4'], second: { matchIds: ['m1', 'm3', 'm5'] } })
+})
+
+it('lässt bei zwei Gruppen und direktem Finale die Sieger gegeneinander spielen', () => {
+  expect(run(twoGroups('final', 2), [...'aybzazya']).played.slice(6)).toEqual(['by', 'az'])
+})
+
+it('wartet mit der Endrunde auf das Entscheidungsleg der zweiten Gruppe', () => {
+  // x schlägt y, y schlägt z, z schlägt x
+  const open = run(twoGroups('final', 2), [...'axbyaz'])
+  expect(open.state.next).toBe(open.state.groups[1].decider)
+  expect(open.state.bracket[0][0].players).toEqual([null, null])
+  const { state, tournament, matches } = run(twoGroups('final', 2), [...'axbyaz', 'yz'])
+  expect(matches[6].format).toEqual({ legsToWinSet: 1, setsToWinMatch: 1 })
+  expect(state.bracket[0][0].players).toEqual(['a', 'y'])
+  // Eine Korrektur in Gruppe A lässt das Entscheidungsleg von Gruppe B stehen
+  expect(getFollowing(tournament, 'm0')).toEqual([])
+  expect(getFollowing(tournament, 'm1')).toEqual(['m6'])
 })

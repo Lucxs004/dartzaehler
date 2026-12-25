@@ -122,7 +122,8 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] **Ergebnis korrigieren:** falsch eingetragenes Match nachträglich ändern, Folgerunden
       passen sich an (bereits gespielte abhängige Matches werden zurückgesetzt, mit Warnung)
 - [ ] **Turnier fortsetzen:** Turnier über mehrere Tage, Stand bleibt nach App-Neustart erhalten
-- [x] **Gruppenphase** mit 3 oder 4 Spielern, jeder gegen jeden, danach nur Tabelle, Finale oder Halbfinale
+- [x] **Gruppenphase** mit 3 bis 6 Spielern oder zwei Gruppen mit zusammen 6 bis 12, jeder gegen jeden, danach nur Tabelle
+      (eine Gruppe), Finale oder Halbfinale
 - [x] **Spiel um Platz 3** wahlweise, auch im K.-o.-Turnier (ab 4 Spielern)
 - [ ] Alle Matches auf einem Gerät
 
@@ -224,7 +225,7 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 | X01 Startpunkte | 101–1001 in 100er-Schritten |
 | X01 Out-Regel | Single-Out oder Double-Out wählbar; kein Double-In / Master-Out |
 | Cricket | Nur Standard-Variante (mit Punkten) |
-| Turnier | X01 oder Cricket, K.-o.-Baum mit max. 16 Spielern oder Gruppenphase mit 3–4 Spielern |
+| Turnier | X01 oder Cricket, K.-o.-Baum mit max. 16 Spielern oder Gruppenphase mit 3–12 Spielern (bis 2 Gruppen) |
 | Spieler setzen | Antippen + Auswahl, kein Drag & Drop |
 | Spieler-Setup | Anzahl wählbar, Reihenfolge manuell oder zufällig per Button |
 | Format | Legs und Sets wählbar |
