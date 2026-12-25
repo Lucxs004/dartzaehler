@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/design)
+**Erledigt:** Issue #2: iOS-Farben mit Hell/Dunkel, Tab-Leiste, Platzhalter-Spiel im neuen Stil. Geprüft im Browser in
+375 × 812 (hell) und 1180 × 820 (dunkel).
+**Entscheidungen:** Neues Paket `lucide-react` (Icons). Kein Router, der aktive Tab steht im State von `App.tsx`.
+Bausteine entstehen erst dort, wo sie gebraucht werden: Bottom Sheet und Rückfrage in #4, Segmented Control in #7.
+**Offen / Probleme:** –
+**Nächster Schritt:** Issue #4.
+
 ## 2026-12-25 – Lucas (Branch: lucas/storage)
 **Erledigt:** Issue #1: IndexedDB-Speicher in `src/storage/db.ts` mit 5 Tests.
 **Entscheidungen:** Eine Datei statt vier, weil pro Store nur Lesen und Schreiben nötig ist. Neue Pakete: `idb`
