@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/match-logic)
+**Erledigt:** Issues #5 und #6: Spielstand (`match.ts`) und Checkout-Vorschläge (`checkout.ts`) mit 14 Tests.
+**Entscheidungen:** `getMatchState()` rechnet bei jedem Dart das ganze Match neu, dadurch braucht Undo keine eigene Logik.
+Checkouts werden gesucht statt als Tabelle gepflegt; die Gewichte in `checkout.ts` steuern nur, welcher Weg zuerst kommt.
+**Offen / Probleme:** Cricket wirft in `getMatchState()` noch einen Fehler (Issue #13).
+**Nächster Schritt:** Issues #7 bis #9.
+
 ## 2026-12-25 – Lucas (Branch: lucas/player-profiles)
 **Erledigt:** Issue #4: Spieler anlegen, umbenennen und löschen. Bottom Sheet in `src/components/Sheet.tsx`.
 **Entscheidungen:** IDs kommen aus `newId()` in `src/storage/db.ts`, weil `crypto.randomUUID()` ohne HTTPS fehlt
