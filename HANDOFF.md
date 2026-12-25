@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/ipad-landscape)
+**Erledigt:** Issue #28: Layout für iPad im Querformat. Spielstand links, Eingabefeld rechts, Setup zweispaltig.
+**Entscheidungen:** Hauptgerät ist ein iPad im Querformat (Vorgabe von Lucas, steht jetzt in `CLAUDE.md`). Das Eingabefeld hat
+überall 5 Spalten, damit die Tasten auf jedem Gerät gleich liegen.
+**Offen / Probleme:** Auf einem echten iPad noch nicht geprüft.
+**Nächster Schritt:** Meilenstein 3, Issues #11 und #12.
+
 ## 2026-12-25 – Lucas (Branch: lucas/match-summary)
 **Erledigt:** Issue #10: Pausieren, Beenden mit Rückfrage, Zusammenfassung, Revanche, Siegdart zurücknehmen.
 **Entscheidungen:** „Beenden“ setzt das Match auf `aborted`, es zählt nicht für die Statistik.
