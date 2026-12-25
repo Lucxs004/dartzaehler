@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import Segmented from '../components/Segmented'
 import type { Id, Player } from '../logic/model'
-import { getX01Stats, type Game } from '../logic/stats'
+import { getCricketStats, getX01Stats, type Game } from '../logic/stats'
 import { getAllDarts, getMatches, getPlayers } from '../storage/db'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -10,6 +10,24 @@ const DAY = 24 * 60 * 60 * 1000
 const number = (value: number | null, digits = 0) =>
   value === null ? '–' : value.toLocaleString('de', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const percent = (value: number | null) => (value === null ? '–' : `${number(value * 100)} %`)
+
+type Row = [label: string, value: string]
+
+function StatsList({ title, rows }: { title: string; rows: Row[] }) {
+  return (
+    <>
+      <h2 className="list-title">{title}</h2>
+      <dl className="list">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}
 
 export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void }) {
   const [data, setData] = useState<{ players: Player[]; games: Game[]; loadedAt: number }>()
@@ -40,9 +58,11 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
   }
 
   const playerId = selectedId ?? active[0].id
-  const s = getX01Stats(playerId, period === 'all' ? games : games.filter((g) => g.match.finishedAt! > loadedAt - 30 * DAY))
+  const filtered = period === 'all' ? games : games.filter((g) => g.match.finishedAt! > loadedAt - 30 * DAY)
+  const s = getX01Stats(playerId, filtered)
+  const c = getCricketStats(playerId, filtered)
   const name = (id: Id) => players.find((p) => p.id === id)?.name
-  const rows: [string, string][] = [
+  const x01Rows: Row[] = [
     ['Average', number(s.average, 1)],
     ['First-9-Average', number(s.first9Average, 1)],
     ['Doppelquote', percent(s.checkoutRate)],
@@ -54,13 +74,18 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
     ['Darts pro gewonnenem Leg', number(s.dartsPerLeg, 1)],
     ['60+ / 100+ / 140+ / 180', Object.values(s.ranges).join(' / ')],
   ]
+  const cricketRows: Row[] = [
+    ['Marks pro Runde', number(c.marksPerRound, 1)],
+    ['Beste Runde', c.bestRound === null ? '–' : `${c.bestRound} Marks`],
+    ['Matches', `${c.matches} · ${percent(c.matchWinRate)} gewonnen`],
+    ['Legs', `${c.legs} · ${percent(c.legWinRate)} gewonnen`],
+  ]
 
   return (
     <>
       <h1>Statistik</h1>
       <div className="columns">
         <section>
-          <h2 className="list-title">X01</h2>
           <ul className="list">
             <li>
               <label>
@@ -78,14 +103,8 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
               <Segmented label="Zeitraum" options={{ all: 'Gesamt', recent: 'Letzte 30 Tage' }} value={period} onChange={setPeriod} />
             </li>
           </ul>
-          <dl className="list">
-            {rows.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <StatsList title="X01" rows={x01Rows} />
+          <StatsList title="Cricket" rows={cricketRows} />
         </section>
 
         <section>

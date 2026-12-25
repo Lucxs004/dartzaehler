@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CricketBoard from '../components/CricketBoard'
 import DartPad from '../components/DartPad'
 import Sheet from '../components/Sheet'
 import TurnDisplay from '../components/TurnDisplay'
@@ -69,10 +70,11 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   const score = (p: PlayerState) => `${showSets ? `${p.sets} Sets · ` : ''}${p.legs} Legs`
 
   if (state.winnerId) {
-    return <MatchSummary state={state} names={names} showSets={showSets} onRematch={rematch} onExit={onExit} onUndo={undo} />
+    return <MatchSummary cricket={match.config.mode === 'cricket'} state={state} names={names} showSets={showSets} onRematch={rematch} onExit={onExit} onUndo={undo} />
   }
 
   const dartsLeft = state.newTurn ? 3 : 3 - active.turn.length
+  const isCricket = match.config.mode === 'cricket'
   const checkout = match.config.mode === 'x01' && suggestCheckout(active.rest, dartsLeft, match.config.outRule)
 
   return (
@@ -90,7 +92,8 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
       </header>
       {saveFailed && <p className="error" role="alert">Speichern fehlgeschlagen. Bitte die App neu öffnen.</p>}
 
-      {state.players.length > 1 && (
+      {isCricket && <CricketBoard state={state} names={names} score={score} />}
+      {!isCricket && state.players.length > 1 && (
         <ol className="players">
           {state.players.map((p) => (
             <li key={p.id} aria-current={p === active || undefined}>
@@ -105,13 +108,13 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
 
       <section className="active-player">
         <div className="name">{names.get(active.id)}</div>
-        <div className="score-value">{active.rest}</div>
+        {!isCricket && <div className="score-value">{active.rest}</div>}
         <TurnDisplay player={active} />
-        <div className="checkout">{checkout && checkout.map(dartLabel).join('  ')}</div>
+        {!isCricket && <div className="checkout">{checkout && checkout.map(dartLabel).join('  ')}</div>}
         <small>
-          Average {formatAverage(active)} ·{' '}
+          {isCricket ? 'Marks pro Runde' : 'Average'} {formatAverage(active)} ·{' '}
           {active.darts + (state.newTurn ? 0 : active.turn.length)} Darts
-          {state.players.length === 1 && ` · ${score(active)}`}
+          {!isCricket && state.players.length === 1 && ` · ${score(active)}`}
         </small>
       </section>
 

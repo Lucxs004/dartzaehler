@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Segmented from '../components/Segmented'
-import type { Id, Match, OutRule, Player } from '../logic/model'
+import type { GameConfig, Id, Match, OutRule, Player } from '../logic/model'
 import { getPlayers, newId, saveMatch } from '../storage/db'
 
 const START_SCORES = Array.from({ length: 10 }, (_, i) => 101 + i * 100)
@@ -19,6 +19,7 @@ function shuffle<T>(items: T[]): T[] {
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
   const [selected, setSelected] = useState<Id[]>([]) // in Wurfreihenfolge
+  const [mode, setMode] = useState<GameConfig['mode']>('x01')
   const [startScore, setStartScore] = useState(501)
   const [outRule, setOutRule] = useState<OutRule>('double')
   const [formatType, setFormatType] = useState<'firstTo' | 'bestOf'>('firstTo')
@@ -38,7 +39,7 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
     const match: Match = {
       id: newId(),
       status: 'running',
-      config: { mode: 'x01', startScore, outRule },
+      config: mode === 'x01' ? { mode, startScore, outRule } : { mode },
       format: { legsToWinSet: legs, setsToWinMatch: sets },
       playerIds: selected,
       winnerId: null,
@@ -103,18 +104,25 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
         <section>
           <ul className="list">
             <li>
-              <label>
-                Startpunkte
-                <select value={startScore} onChange={(e) => setStartScore(Number(e.target.value))}>
-                  {START_SCORES.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
+              <Segmented label="Modus" options={{ x01: 'X01', cricket: 'Cricket' }} value={mode} onChange={setMode} />
             </li>
-            <li>
-              <Segmented label="Out-Regel" options={{ single: 'Single-Out', double: 'Double-Out' }} value={outRule} onChange={setOutRule} />
-            </li>
+            {mode === 'x01' && (
+              <>
+                <li>
+                  <label>
+                    Startpunkte
+                    <select value={startScore} onChange={(e) => setStartScore(Number(e.target.value))}>
+                      {START_SCORES.map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                </li>
+                <li>
+                  <Segmented label="Out-Regel" options={{ single: 'Single-Out', double: 'Double-Out' }} value={outRule} onChange={setOutRule} />
+                </li>
+              </>
+            )}
           </ul>
 
           <ul className="list">
