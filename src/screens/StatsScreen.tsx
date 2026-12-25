@@ -12,6 +12,8 @@ const DAY = 24 * 60 * 60 * 1000
 const number = (value: number | null, digits = 0) =>
   value === null ? '–' : value.toLocaleString('de', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const percent = (value: number | null) => (value === null ? '–' : `${number(value * 100)} %`)
+const average = (value: number | null) => (value === null ? '–' : `Ø ${number(value, 2)}`)
+const wins = (won: number, played: number, rate: number | null) => (played ? `${won} von ${played} gewonnen · ${percent(rate)}` : '–')
 
 type Row = [label: string, value: string]
 
@@ -72,22 +74,22 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
   const c = getCricketStats(playerId, filtered)
   const name = (id: Id) => players.find((p) => p.id === id)?.name
   const x01Rows: Row[] = [
-    ['Average', number(s.average, 1)],
-    ['First-9-Average', number(s.first9Average, 1)],
+    ['Average', average(s.average)],
+    ['First-9-Average', average(s.first9Average)],
     ['Doppelquote', percent(s.checkoutRate)],
-    ['Matches', `${s.matches} · ${percent(s.matchWinRate)} gewonnen`],
-    ['Legs', `${s.legs} · ${percent(s.legWinRate)} gewonnen`],
+    ['Matches', wins(s.matchWins, s.matches, s.matchWinRate)],
+    ['Legs', wins(s.legWins, s.legs, s.legWinRate)],
     ['Höchstes Finish', number(s.highestFinish)],
     ['Höchste Aufnahme', number(s.highestTurn)],
     ['Bestes Leg', s.bestLeg === null ? '–' : `${s.bestLeg} Darts`],
-    ['Darts pro gewonnenem Leg', number(s.dartsPerLeg, 1)],
+    ['Darts pro gewonnenem Leg', average(s.dartsPerLeg)],
     ['60+ / 100+ / 140+ / 180', Object.values(s.ranges).join(' / ')],
   ]
   const cricketRows: Row[] = [
-    ['Marks pro Runde', number(c.marksPerRound, 1)],
+    ['Marks pro Runde', average(c.marksPerRound)],
     ['Beste Runde', c.bestRound === null ? '–' : `${c.bestRound} Marks`],
-    ['Matches', `${c.matches} · ${percent(c.matchWinRate)} gewonnen`],
-    ['Legs', `${c.legs} · ${percent(c.legWinRate)} gewonnen`],
+    ['Matches', wins(c.matchWins, c.matches, c.matchWinRate)],
+    ['Legs', wins(c.legWins, c.legs, c.legWinRate)],
   ]
 
   return (

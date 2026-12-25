@@ -185,7 +185,7 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 
   Die Zuordnung Double = Grün, Triple = Rot greift die Farben der Ringe auf der Dartscheibe auf.
   Farbflächen sparsam einsetzen – Akzente statt bunter Hintergründe.
-- Hell- und Dunkelmodus folgen automatisch der Systemeinstellung des Geräts (kein eigener Schalter)
+- Hell- und Dunkelmodus folgen der Systemeinstellung des Geräts, ein Knopf in der App schaltet um
 - Dezente Übergänge (Sheet einfahren, Button-Druck), keine verspielten Animationen
 
 **Spielbildschirm**
@@ -214,7 +214,7 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 - [ ] Turnier als Bild teilen
 - [ ] Weitere Modi (z. B. Around the Clock)
 - [ ] Gastspieler ohne Profil
-- [ ] Ton/Vibration, manueller Hell-/Dunkel-Schalter
+- [ ] Ton/Vibration
 
 ## 6. Entscheidungen
 
@@ -235,8 +235,8 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 | Daten | Spielverlauf, Backup Export/Import |
 | Turnier-Extras | Ergebnis korrigieren, Turnier fortsetzen |
 | Veröffentlichung | GitHub Pages im MVP |
-| Design | iOS-Look (Systemschrift, gruppierte Listen, Tab-Leiste), Akzentfarben Grün/Rot/Sand, Hell/Dunkel automatisch nach Gerät |
-| Zurückgestellt | Bot, Gastspieler, Ton/Vibration, manueller Hell-/Dunkel-Schalter |
+| Design | iOS-Look (Systemschrift, gruppierte Listen, Tab-Leiste), Akzentfarben Grün/Rot/Sand, Hell/Dunkel nach Gerät, in der App umschaltbar |
+| Zurückgestellt | Bot, Gastspieler, Ton/Vibration |
 | Geräte | Jedes Match / Turnier auf einem Gerät |
 | Spielerprofile | Dauerhaft gespeichert, mit Statistik |
 | Bot | Zurückgestellt, Datenmodell aber vorbereitet |
