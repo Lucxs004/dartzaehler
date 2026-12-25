@@ -672,7 +672,7 @@ small {
 .cricket :is(td, th) {
   height: 28px;
   padding: 0;
-  border-top: 0.5px solid var(--line);
+  border-top: 1.5px solid var(--key-border);
 }
 
 .cricket td {
@@ -681,15 +681,9 @@ small {
 
 .cricket th {
   width: 52px;
-  padding-left: 6px;
   background: var(--fill);
-  font-size: 20px;
-  font-weight: 700;
-  text-align: left;
-}
-
-.cricket .marks th {
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .cricket .active {
@@ -803,6 +797,19 @@ small {
   background: #000000;
   border-color: var(--miss-border);
   color: #ffffff;
+}
+
+/* Cricket: nur die Zielfelder als Tasten */
+.cricket-pad {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.cricket-pad button {
+  font-size: 24px;
+}
+
+.cricket-pad .undo {
+  grid-column: span 2;
 }
 
 /* Vorwahl aktiv: dicker Rand um die Taste, Zahlenfelder in der Farbe der Vorwahl */
@@ -944,19 +951,18 @@ small {
     font-size: 15px;
   }
 
+  .game:has(.cricket) {
+    grid-template-columns: 3fr 2fr;
+  }
+
   .cricket :is(td, th) {
-    height: min(7vh, 58px);
-    font-size: 20px;
+    height: calc((100dvh - 320px) / 7);
   }
 
   .cricket th {
     width: 84px;
-    padding-left: 12px;
     font-size: 32px;
-  }
-
-  .cricket .marks th {
-    font-size: 20px;
+    font-weight: 700;
   }
 
   /* Bis 5 Spieler */
@@ -1122,17 +1128,18 @@ small {
     font-size: 18px;
   }
 
+  .game:has(.cricket) {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .cricket :is(td, th) {
-    height: 21px;
+    height: clamp(22px, calc((100dvh - 190px) / 7), 40px);
     line-height: 1;
   }
 
   .cricket th {
-    font-size: 19px;
-  }
-
-  .cricket .marks :is(td, th) {
-    font-size: 14px;
+    width: 52px;
+    font-size: 16px;
   }
 
   .cricket:nth-child(n) :is(.name, .rest) {
@@ -1144,40 +1151,28 @@ small {
   }
 }
 
-/* Cricket am Handy: nur die Zielfelder als Tasten, dafür mehr Platz für die Tafel */
-@media (max-width: 639px), (max-height: 500px) {
+/* Cricket hochkant: die Tafel bekommt die Höhe, die das Eingabefeld übrig lässt */
+@media (orientation: portrait) {
   .cricket :is(td, th) {
-    height: clamp(26px, calc((100dvh - 470px) / 7), 48px);
-    border-top: 1.5px solid var(--key-border);
-  }
-
-  .cricket th {
-    padding: 0;
-    font-size: 16px;
-    font-weight: 600;
-    text-align: center;
-  }
-
-  /* Die Marks der Aufnahme stehen schon beim aktuellen Spieler */
-  .cricket .marks {
-    display: none;
-  }
-
-  .cricket-pad {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .cricket-pad button {
-    font-size: 24px;
-  }
-
-  .cricket-pad .undo {
-    grid-column: span 2;
+    height: clamp(26px, calc((100dvh - 470px) / 7), 64px);
   }
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .cricket :is(td, th) {
-    height: clamp(22px, calc((100dvh - 190px) / 7), 40px);
+/* Cricket am iPad quer: Double und Triple unten über die halbe Breite */
+@media (min-width: 640px) and (min-height: 501px) and (orientation: landscape) {
+  .cricket-pad {
+    grid-template-columns: repeat(6, 1fr);
+
+    button {
+      grid-column: span 2;
+      font-size: 40px;
+    }
+
+    .double,
+    .triple {
+      grid-column: span 3;
+      order: 1;
+      font-size: 28px;
+    }
   }
 }
