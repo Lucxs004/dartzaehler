@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/average-cards)
+**Erledigt:** Der Ø-Average steht jetzt auch am Handy in jedem Spielerfeld, hochkant und quer.
+**Entscheidungen:** Er steht rechts unter den Legs, bei schmalen Karten und dreistelligem Average in eigener Zeile.
+**Offen / Probleme:** Cricket am Handy hochkant gefällt Lucas noch nicht, dafür gibt es zuerst Entwürfe.
+**Nächster Schritt:** Cricket-Layout am Handy nach Auswahl, K.-o.-Turnier (#16, #17) auf `lucas/tournament`.
+
 ## 2026-12-25 – Lucas (Branch: lucas/phone-landscape)
 **Erledigt:** Spielbildschirm auf dem Handy im Querformat (844 × 390 und 667 × 375) passt jetzt ohne Scrollen.
 **Entscheidungen:** Das zweispaltige Layout gilt quer schon ab 640 px Breite, bei höchstens 500 px Höhe ist alles flacher.

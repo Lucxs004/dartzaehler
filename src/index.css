@@ -670,22 +670,29 @@ small {
   border-color: var(--red);
 }
 
-/* Hochformat: Der Average steht nur beim aktuellen Spieler, ab 5 Spielern alles kompakter */
+/* Hochformat: ab 4 Spielern alles kompakter */
 @media (orientation: portrait) {
   .players .average {
-    display: none;
+    margin-left: auto;
+    padding: 1px 4px;
+    font-size: 11px;
   }
 
   .players li {
     padding: 4px;
   }
 
+  .players:has(li:nth-child(3)) :is(.row, .turn) {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
   .players:has(li:nth-child(4)) {
     gap: 4px;
 
-    .row {
-      flex-wrap: wrap;
-      gap: 0 4px;
+    .average {
+      padding: 1px 2px;
+      font-size: 10px;
     }
 
     .turn {
@@ -702,7 +709,7 @@ small {
 
   .game:has(.players li:nth-child(5)) {
     .players .rest {
-      font-size: 19px;
+      font-size: 18px;
     }
 
     .players .tile {
@@ -923,8 +930,12 @@ small {
     flex: 1 0 auto;
   }
 
-  .players:has(li:nth-child(5)) :is(.average, .tile, small) {
+  .players:has(li:nth-child(5)) :is(.tile, small) {
     display: none;
+  }
+
+  .players .average {
+    margin-left: auto;
   }
 
   .game header button {
