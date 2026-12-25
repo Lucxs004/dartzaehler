@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/backup)
+**Erledigt:** Issue #18: Daten als JSON-Datei sichern und wieder einspielen, im Tab „Spieler“ unten.
+**Entscheidungen:** Kein eigener Einstellungsbildschirm, dafür `BackupSection`. Der Import ersetzt alles in einer Transaktion.
+Er prüft vorher, ob sich jedes Match aus seinen Darts nachspielen lässt.
+**Offen / Probleme:** Teilen-Menü und Dateiauswahl sind auf echten Geräten noch nicht geprüft, #18 bleibt bis dahin offen.
+**Nächster Schritt:** Layout des Spielbildschirms nach Freigabe, danach Issue #16.
+
 ## 2026-12-25 – Lucas (Branch: lucas/ipad-feedback)
 **Erledigt:** Rückmeldung vom iPad: Spieleranzahl zuerst wählen, um die weiteren Plätze weiterspielen,
 Spiele verwerfen, Bull gold, Miss schwarz.

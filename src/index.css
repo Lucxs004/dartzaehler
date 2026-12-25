@@ -270,6 +270,18 @@ button:disabled {
   padding-left: 16px;
 }
 
+/* Dateiauswahl sieht aus wie eine Listenzeile */
+.list .file {
+  position: relative;
+  padding-right: 16px;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
 .list select {
   font: inherit;
   color: var(--text-2);
