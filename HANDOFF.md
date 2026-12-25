@@ -15,6 +15,17 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/group-phase)
+**Erledigt:** Gruppenphase mit 3 oder 4 Spielern (Tabelle, wahlweise Finale oder Halbfinale) und Spiel um Platz 3,
+auch im K.-o.-Turnier.
+**Entscheidungen:** Tabelle nach Siegen, Leg-Differenz, direktem Vergleich, sonst ein Entscheidungsleg aller Gleichauf.
+Neu im Datenmodell, beides optional, daher gleiche Schema-Version: `Tournament.group`, `Tournament.thirdPlace`.
+Der ganze Ablauf steht in `src/logic/tournament.ts` (`getTournamentState`, `startMatch`, `removeMatches`, `getFollowing`,
+`correctWinner`). In `bracket.ts` sind `resetFollowing`, `hasFollowing` und `correctWinner` dafür entfallen.
+`GameSettings` ist geteilt: Legs und Sets stehen jetzt in `FormatSettings`.
+**Offen / Probleme:** Auf echten Geräten noch nicht getestet.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
 ## 2026-12-25 – Lucas (Branch: lucas/cricket-ipad)
 **Erledigt:** Cricket zeigt auf allen Geräten nur noch Tasten für 20 bis 15, Bull und Miss. Am iPad quer ist die Tafel
 breiter und das Eingabefeld hat größere Tasten.

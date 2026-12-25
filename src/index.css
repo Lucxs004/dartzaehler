@@ -152,6 +152,19 @@ button:disabled {
   color: var(--green);
 }
 
+/* Schalter */
+.list [role='switch']::after {
+  content: '';
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 15.5px, #ffffff 13px, transparent 14px) var(--fill);
+}
+
+.list [role='switch'][aria-checked='true']::after {
+  background: radial-gradient(circle at 35.5px, #ffffff 13px, transparent 14px) var(--green);
+}
+
 /* Bottom Sheet */
 
 .sheet {
@@ -532,6 +545,91 @@ small {
   font-weight: 600;
 }
 
+/* Steht unter dem Finale, außerhalb des Baums */
+.bracket:has(.third-place) {
+  min-height: 270px;
+}
+
+.bracket section:has(.third-place) {
+  position: relative;
+}
+
+.bracket .third-place {
+  position: absolute;
+  inset: auto 0 0;
+  flex-direction: column;
+}
+
+.bracket section + section .third-place::before {
+  content: none;
+}
+
+/* Gruppenphase */
+.list .match {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  opacity: 1;
+
+  > :last-child {
+    text-align: right;
+  }
+
+  .won {
+    font-weight: 700;
+  }
+}
+
+.list .next {
+  outline: 3px solid var(--green);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+.ranking {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto 16px;
+  border-collapse: collapse;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  :is(th, td) {
+    padding: 11px 8px;
+  }
+
+  th {
+    padding-block: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  td {
+    border-top: 0.5px solid var(--line);
+  }
+
+  :is(th, td):first-child {
+    width: 36px;
+    text-align: center;
+  }
+
+  :is(th, td):nth-child(2) {
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  td:nth-child(2) {
+    font-weight: 600;
+  }
+
+  .won {
+    background: color-mix(in srgb, var(--sand) 25%, transparent);
+  }
+}
+
 .champion {
   margin: 0;
   display: flex;
@@ -824,6 +922,14 @@ small {
 
 .pad:has(.triple[aria-pressed='true']) button:not(.double, .undo) {
   border-color: var(--red);
+}
+
+/* Hochformat: Der Knopf fürs nächste Turnierspiel bleibt beim Scrollen erreichbar */
+@media (orientation: portrait) {
+  .tournament .wide {
+    position: sticky;
+    bottom: 0;
+  }
 }
 
 /* Hochformat: ab 4 Spielern alles kompakter */

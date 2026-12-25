@@ -1,7 +1,9 @@
 // Dauerhafter Speicher (IndexedDB). Nur Lesen und Schreiben, keine Spiellogik.
 
 import { openDB, type DBSchema } from 'idb'
+import { getMatchState, type MatchState } from '../logic/match'
 import { SCHEMA_VERSION, type BackupFile, type DartRecord, type Id, type Match, type Player, type Tournament } from '../logic/model'
+import { removeMatches } from '../logic/tournament'
 
 interface Schema extends DBSchema {
   players: { key: Id; value: Player }
@@ -44,7 +46,7 @@ export async function deleteMatch(id: Id) {
   const tournamentId = (await tx.objectStore('matches').get(id))?.tournamentId
   const tournament = tournamentId && (await tournaments.get(tournamentId))
   if (tournament) {
-    void tournaments.put({ ...tournament, rounds: tournament.rounds.map((ids) => ids.map((m) => (m === id ? null : m))) })
+    void tournaments.put(removeMatches(tournament, [id]))
   }
   await Promise.all([tx.objectStore('matches').delete(id), tx.objectStore('darts').delete(dartsOf(id)), tx.done])
 }
@@ -61,6 +63,12 @@ export async function saveTournament(tournament: Tournament, matches: Match[] = 
 
 /** In Wurfreihenfolge. */
 export const getDarts = async (matchId: Id) => (await db).getAll('darts', dartsOf(matchId))
+
+/** Endstand jedes beendeten Matches. */
+export async function getFinalStates(matches: Match[]): Promise<Map<Id, MatchState>> {
+  const finished = matches.filter((m) => m.status === 'finished')
+  return new Map(await Promise.all(finished.map(async (m) => [m.id, getMatchState(m, await getDarts(m.id))] as const)))
+}
 
 export const getAllDarts = async () => (await db).getAll('darts')
 
