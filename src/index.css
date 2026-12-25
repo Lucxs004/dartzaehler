@@ -157,6 +157,14 @@ button:disabled {
   animation: sheet-in 0.25s ease-out;
 }
 
+/* Dunkel: Sheet hebt sich vom schwarzen Hintergrund ab */
+@media (prefers-color-scheme: dark) {
+  .sheet {
+    --bg: #1c1c1e;
+    --surface: #2c2c2e;
+  }
+}
+
 .sheet::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
