@@ -20,7 +20,7 @@ dokumentiert bzw. an Abos/Accounts gebunden.
 |---|---|
 | Zielgeräte | Nur Handy und Tablet (iPhone, Android, iPad) |
 | PC | Nur Entwicklung und Test (Browser-Emulation, WLAN-Test am Handy) |
-| Ausrichtung | Hochformat (Handy) und Querformat (Tablet) |
+| Ausrichtung | **Hauptansicht: iPad im Querformat.** Hochformat am Handy muss ebenfalls funktionieren |
 | Bedienung | Touch, Ziele ≥ 48 × 48 px, keine Hover-/Tastatur-Abhängigkeit |
 | Geräte pro Turnier | **Ein Gerät** – alle Matches eines Turniers laufen auf demselben Gerät |
 | Offline | Pflicht (Service Worker) |
@@ -79,8 +79,8 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] Double/Triple setzt sich nach jedem Dart automatisch auf Single zurück
 - [ ] **Miss**-Button (0 Punkte) und **Undo**-Button
 - [ ] Triple bei Bull gesperrt (gibt es nicht), Double-Bull = Bullseye (50)
-- [ ] Großes Raster, das den unteren Bildschirm füllt: Handy hochkant 4–5 Spalten,
-      Tablet quer 6–7 Spalten; Buttons deutlich größer als 48 px
+- [ ] Großes Raster, das den unteren Bildschirm füllt: 5 Spalten.
+      iPad quer: Spielstand links, Eingabefeld rechts über die ganze Höhe; Buttons deutlich größer als 48 px
 
 **Modus 1 – X01**
 - [ ] Startpunktzahl **101 bis 1001 in 100er-Schritten** (101, 201, 301 … 1001)

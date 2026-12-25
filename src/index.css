@@ -56,14 +56,15 @@ main {
   min-height: 0;
   overflow-y: auto;
   width: 100%;
-  max-width: 1200px; /* iPad quer; am PC zentriert */
+  max-width: 1400px; /* größtes iPad quer; am PC zentriert */
   margin: 0 auto;
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px
     max(16px, env(safe-area-inset-left));
 }
 
 h1 {
-  margin: 12px 0;
+  max-width: 700px;
+  margin: 12px auto;
   font-size: 34px;
   line-height: 1.2;
 }
@@ -531,15 +532,83 @@ small {
   }
 }
 
-/* Tablet quer: 7 Spalten, die drei letzten Tasten doppelt breit */
+/* Setup im Querformat zweispaltig */
 @media (min-width: 700px) and (orientation: landscape) {
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  main:has(.columns) h1 {
+    max-width: none;
+  }
+}
+
+/* iPad quer (Hauptansicht): Spielstand links, Eingabefeld rechts über die ganze Höhe */
+@media (min-width: 700px) and (orientation: landscape) {
+  .game {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 8px 20px;
+  }
+
+  .game > :not(.pad, dialog) {
+    grid-column: 1;
+  }
+
   .pad {
-    grid-template-columns: repeat(7, 1fr);
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .pad button {
+    font-size: 28px;
   }
 
   .pad .double,
-  .pad .triple,
-  .pad .undo {
-    grid-column: span 2;
+  .pad .triple {
+    font-size: 20px;
+  }
+
+  .active-player {
+    align-self: center;
+    font-size: 22px;
+  }
+
+  .active-player .score-value {
+    font-size: min(26vh, 16vw);
+  }
+
+  .active-player .turn,
+  .active-player .turn strong,
+  .checkout {
+    font-size: 30px;
+  }
+
+  .active-player small {
+    font-size: 17px;
+  }
+
+  /* Bis 4 Spieler ist Platz für größere Karten */
+  .players:not(:has(li:nth-child(5))) {
+    .name {
+      font-size: 17px;
+    }
+
+    .rest {
+      font-size: 34px;
+      line-height: 1.1;
+    }
+
+    .turn {
+      font-size: 15px;
+    }
+
+    .turn strong {
+      font-size: 22px;
+    }
   }
 }
