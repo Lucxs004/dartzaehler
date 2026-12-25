@@ -15,6 +15,15 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/cricket-ipad)
+**Erledigt:** Cricket zeigt auf allen Geräten nur noch Tasten für 20 bis 15, Bull und Miss. Am iPad quer ist die Tafel
+breiter und das Eingabefeld hat größere Tasten.
+**Entscheidungen:** Nach Lucas' Freigabe des Entwurfs. Die Zeile „Marks“ unter der Tafel ist entfallen, die Marks der
+Aufnahme stehen beim aktuellen Spieler. Plan der Gruppenphase ist freigegeben: eine Gruppe, danach nur Tabelle,
+Finale oder Halbfinale, dazu wahlweise Spiel um Platz 3. Zwei Gruppen entfallen, Lucas rechnet mit höchstens 4 Spielern.
+**Offen / Probleme:** Keine.
+**Nächster Schritt:** Entwurf der Gruppenphase, danach umsetzen.
+
 ## 2026-12-25 – Lucas (Branch: lucas/logo)
 **Erledigt:** Neues Logo mit goldenem Dartpfeil für Home-Bildschirm und Browser-Tab.
 **Entscheidungen:** Von Lucas als Variante B gewählt. Quelle ist `public/favicon.svg`, die PNGs sind daraus erzeugt.

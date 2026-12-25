@@ -47,7 +47,6 @@ export default function CricketBoard({ state: { players, active }, names, score 
             {row(t === 25 ? 'Bull' : String(t), (p) => <Mark count={p.cricket.marks[t]} />)}
           </tr>
         ))}
-        <tr className="marks">{row('Marks', (p) => p.turn.length > 0 && p.turnSum)}</tr>
       </tbody>
     </table>
   )
