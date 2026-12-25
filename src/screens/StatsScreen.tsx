@@ -3,19 +3,14 @@ import { ChevronRight } from 'lucide-react'
 import Segmented from '../components/Segmented'
 import { getMatchState } from '../logic/match'
 import type { Id, Player, Tournament } from '../logic/model'
-import { getCricketStats, getX01Stats, type Game } from '../logic/stats'
+import type { Game } from '../logic/stats'
 import { getTournamentState } from '../logic/tournament'
 import { getAllDarts, getMatches, getPlayers, getTournaments } from '../storage/db'
+import { getCricketRows, getX01Rows, number, type Row } from '../statsRows'
 
+/** Zuletzt gewählter Spieler, bleibt auch nach dem Schließen der App erhalten. */
+const PLAYER_KEY = 'statsPlayer'
 const DAY = 24 * 60 * 60 * 1000
-
-const number = (value: number | null, digits = 0) =>
-  value === null ? '–' : value.toLocaleString('de', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-const percent = (value: number | null) => (value === null ? '–' : `${number(value * 100)} %`)
-const average = (value: number | null) => (value === null ? '–' : `Ø ${number(value, 2)}`)
-const wins = (won: number, played: number, rate: number | null) => (played ? `${won} von ${played} gewonnen · ${percent(rate)}` : '–')
-
-type Row = [label: string, value: string]
 
 function StatsList({ title, rows }: { title: string; rows: Row[] }) {
   return (
@@ -35,7 +30,7 @@ function StatsList({ title, rows }: { title: string; rows: Row[] }) {
 
 export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void }) {
   const [data, setData] = useState<{ players: Player[]; games: Game[]; tournaments: Tournament[]; champions: Map<Id, Id | null>; loadedAt: number }>()
-  const [selectedId, setSelectedId] = useState<Id>()
+  const [selectedId, setSelectedId] = useState(() => localStorage.getItem(PLAYER_KEY))
   const [period, setPeriod] = useState<'all' | 'recent'>('all')
   const [tournamentId, setTournamentId] = useState<Id>('')
 
@@ -64,35 +59,19 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
     )
   }
 
-  const playerId = selectedId ?? active[0].id
+  const playerId = (active.find((p) => p.id === selectedId) ?? active[0]).id
+
+  function select(id: Id) {
+    setSelectedId(id)
+    localStorage.setItem(PLAYER_KEY, id)
+  }
+
   const filtered = games.filter(
     ({ match: m }) =>
       (period === 'all' || m.finishedAt! > loadedAt - 30 * DAY) && (!tournamentId || m.tournamentId === tournamentId),
   )
   const titles = tournaments.filter((t) => champions.get(t.id) === playerId && filtered.some(({ match: m }) => m.tournamentId === t.id)).length
-  const s = getX01Stats(playerId, filtered)
-  const c = getCricketStats(playerId, filtered)
   const name = (id: Id) => players.find((p) => p.id === id)?.name
-  const x01Rows: Row[] = [
-    ['Average', average(s.average)],
-    ['Höchster Average in einem Spiel', average(s.bestAverage)],
-    ['First-9-Average', average(s.first9Average)],
-    ['Doppelquote', percent(s.checkoutRate)],
-    ['Matches', wins(s.matchWins, s.matches, s.matchWinRate)],
-    ['Legs', wins(s.legWins, s.legs, s.legWinRate)],
-    ['Höchstes Finish', number(s.highestFinish)],
-    ['Höchste Aufnahme', number(s.highestTurn)],
-    ['Bestes Leg', s.bestLeg === null ? '–' : `${s.bestLeg} Darts`],
-    ['Darts pro gewonnenem Leg', average(s.dartsPerLeg)],
-    ['60+ / 100+ / 140+ / 180', Object.values(s.ranges).join(' / ')],
-  ]
-  const cricketRows: Row[] = [
-    ['Marks pro Runde', average(c.marksPerRound)],
-    ['Höchster Average in einem Spiel', average(c.bestMarksPerRound)],
-    ['Beste Runde', c.bestRound === null ? '–' : `${c.bestRound} Marks`],
-    ['Matches', wins(c.matchWins, c.matches, c.matchWinRate)],
-    ['Legs', wins(c.legWins, c.legs, c.legWinRate)],
-  ]
 
   return (
     <>
@@ -103,7 +82,7 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
             <li>
               <label>
                 Spieler
-                <select value={playerId} onChange={(e) => setSelectedId(e.target.value)}>
+                <select value={playerId} onChange={(e) => select(e.target.value)}>
                   {active.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -132,8 +111,8 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
             )}
           </ul>
           {tournaments.length > 0 && <StatsList title="Turniere" rows={[['Turniersiege', number(titles)]]} />}
-          <StatsList title="X01" rows={x01Rows} />
-          <StatsList title="Cricket" rows={cricketRows} />
+          <StatsList title="X01" rows={getX01Rows(playerId, filtered)} />
+          <StatsList title="Cricket" rows={getCricketRows(playerId, filtered)} />
         </section>
 
         <section>

@@ -461,6 +461,49 @@ main > .theme {
   font-weight: 600;
 }
 
+/* Eine Spalte je Spieler. Passen nicht alle hinein, scrollt die Tabelle seitlich, die Beschriftung bleibt stehen */
+.match-stats {
+  max-width: 700px;
+  margin: 0 auto 24px;
+  border-radius: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: var(--surface);
+
+  .summary {
+    margin: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  :is(th, td) {
+    min-width: 100px;
+    max-width: 180px;
+  }
+
+  thead th {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 130px;
+    background: var(--surface);
+  }
+
+  td {
+    white-space: nowrap;
+  }
+
+  tr > :last-child {
+    padding-right: 16px;
+  }
+}
+
 /* Turnier */
 
 .slots {

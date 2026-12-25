@@ -124,7 +124,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     const canPlayOn = state.places.length < state.players.length - 1
     return (
       <MatchSummary
-        cricket={isCricket}
+        game={{ match, darts }}
         state={state}
         winnerId={match.winnerId!}
         corrected={match.winnerCorrected}
