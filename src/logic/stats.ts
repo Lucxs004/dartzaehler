@@ -1,0 +1,97 @@
+// Statistik eines Spielers, berechnet aus den gespeicherten Darts.
+
+import type { DartRecord, Id, Match } from './model'
+import { dartValue } from './x01'
+
+export interface Game {
+  match: Match
+  darts: DartRecord[]
+}
+
+/** null = noch kein Wert, z. B. ohne gewonnenes Leg. Quoten von 0 bis 1. */
+export interface X01Stats {
+  matches: number
+  matchWinRate: number | null
+  legs: number
+  legWinRate: number | null
+  average: number | null
+  first9Average: number | null
+  checkoutRate: number | null
+  highestFinish: number | null
+  highestTurn: number | null
+  bestLeg: number | null // Darts
+  dartsPerLeg: number | null // nur gewonnene Legs
+  /** Aufnahmen 60–99, 100–139, 140–179 und 180, jede zählt nur einmal. */
+  ranges: { from60: number; from100: number; from140: number; max180: number }
+}
+
+const ratio = (a: number, b: number) => (b ? a / b : null)
+const isDoubleAttempt = (rest: number) => rest === 50 || (rest <= 40 && rest % 2 === 0)
+
+/** Filter (Zeitraum, Turnier) setzt der Aufrufer durch die Auswahl der Spiele um. */
+export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
+  let matches = 0, matchWins = 0, legs = 0
+  let points = 0, darts = 0, first9Points = 0, first9Darts = 0
+  let doubleAttempts = 0, checkouts = 0
+  const turns: number[] = []
+  const finishes: number[] = []
+  const wonLegs: number[] = [] // Darts je gewonnenem Leg
+
+  for (const { match, darts: all } of games) {
+    if (match.status !== 'finished' || match.config.mode !== 'x01' || !match.playerIds.includes(playerId)) continue
+    const doubleOut = match.config.outRule === 'double'
+    matches++
+    if (match.winnerId === playerId) matchWins++
+
+    for (const leg of groupBy(all, (d) => `${d.setNo}-${d.legNo}`)) {
+      legs++
+      const own = leg.filter((d) => d.playerId === playerId)
+      for (const turn of groupBy(own, (d) => d.turnNo)) {
+        const score = turn.some((d) => d.bust) ? 0 : turn.reduce((sum, d) => sum + dartValue(d), 0)
+        turns.push(score)
+        points += score
+        darts += turn.length
+        if (turn[0].turnNo <= 3) {
+          first9Points += score
+          first9Darts += turn.length
+        }
+        if (doubleOut) doubleAttempts += turn.filter((d) => isDoubleAttempt(d.restBefore!)).length
+        if (score > 0 && score === turn[0].restBefore) {
+          wonLegs.push(own.length)
+          if (doubleOut) {
+            checkouts++
+            finishes.push(score)
+          }
+        }
+      }
+    }
+  }
+
+  const max = (values: number[]) => (values.length ? Math.max(...values) : null)
+  const count = (from: number, to: number) => turns.filter((t) => t >= from && t <= to).length
+
+  return {
+    matches,
+    matchWinRate: ratio(matchWins, matches),
+    legs,
+    legWinRate: ratio(wonLegs.length, legs),
+    average: ratio(points * 3, darts),
+    first9Average: ratio(first9Points * 3, first9Darts),
+    checkoutRate: ratio(checkouts, doubleAttempts),
+    highestFinish: max(finishes),
+    highestTurn: max(turns),
+    bestLeg: wonLegs.length ? Math.min(...wonLegs) : null,
+    dartsPerLeg: ratio(wonLegs.reduce((a, b) => a + b, 0), wonLegs.length),
+    ranges: { from60: count(60, 99), from100: count(100, 139), from140: count(140, 179), max180: count(180, 180) },
+  }
+}
+
+function groupBy<T>(items: T[], key: (item: T) => string | number): T[][] {
+  const groups = new Map<string | number, T[]>()
+  for (const item of items) {
+    const group = groups.get(key(item))
+    if (group) group.push(item)
+    else groups.set(key(item), [item])
+  }
+  return [...groups.values()]
+}
