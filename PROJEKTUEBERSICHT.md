@@ -89,7 +89,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] **Anzeige pro Spieler: 3 Felder mit den Darts der letzten Aufnahme** (z. B. `T20 | 20 | 1`).
       Die Felder bleiben sichtbar, bis der Spieler das nächste Mal dran ist, dann werden sie
       geleert und neu gefüllt.
-- [ ] **Summe der Aufnahme:** Nach dem letzten Dart steht neben den 3 Feldern die Summe der Runde
+- [ ] **Summe der Aufnahme:** Unter den 3 Feldern steht die Summe der Runde
       (z. B. `81`), bei Überwerfen „Bust“. Eingegeben wird immer jeder Dart einzeln, nie die Summe.
 - [ ] Undo (letzten Dart zurücknehmen, auch über Spielerwechsel hinweg)
 - [ ] Checkout-Vorschläge ab Rest ≤ 170 (bei Single-Out angepasst)

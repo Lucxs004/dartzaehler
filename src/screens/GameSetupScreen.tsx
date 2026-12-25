@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
+import PlayerForm from '../components/PlayerForm'
 import ReorderList from '../components/ReorderList'
 import Sheet from '../components/Sheet'
 import type { GameConfig, Id, Match, MatchFormat, Player } from '../logic/model'
 import { insertSorted, moveItem } from '../logic/order'
 import { shuffle } from '../logic/shuffle'
-import { getPlayers, newId, saveMatch } from '../storage/db'
+import { getPlayers, newId, newPlayer, saveMatch, savePlayer } from '../storage/db'
 
-const PLAYER_COUNTS = Array.from({ length: 12 }, (_, i) => i + 1)
+const MAX_PLAYERS = 12
+const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS }, (_, i) => i + 1)
+
+const sortByName = (players: Player[]) => players.sort((a, b) => a.name.localeCompare(b.name, 'de'))
 
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
   const [playerCount, setPlayerCount] = useState(2)
-  const [choosing, setChoosing] = useState(false)
+  const [sheet, setSheet] = useState<'choose' | 'new'>()
   const [selected, setSelected] = useState<Id[]>([]) // in Wurfreihenfolge
   const [config, setConfig] = useState<GameConfig>({ mode: 'x01', startScore: 501, outRule: 'double' })
   const [format, setFormat] = useState<MatchFormat>({ legsToWinSet: 1, setsToWinMatch: 1 })
 
   useEffect(() => {
     void getPlayers().then((all) =>
-      setPlayers(all.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name, 'de'))),
+      setPlayers(sortByName(all.filter((p) => !p.deletedAt))),
     )
   }, [])
 
@@ -29,7 +33,7 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
   function changeCount(count: number) {
     setPlayerCount(count)
     setSelected(selected.slice(0, count))
-    setChoosing(selected.length < count)
+    setSheet(selected.length < count ? 'choose' : undefined)
   }
 
   function toggle(id: Id, all: Player[]) {
@@ -37,7 +41,20 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
       ? selected.filter((s) => s !== id)
       : insertSorted(selected, id, all.map((p) => p.id))
     setSelected(next)
-    if (next.length === playerCount) setChoosing(false)
+    if (next.length === playerCount) setSheet(undefined)
+  }
+
+  /** Der neue Spieler ist gleich dabei. Sind schon alle Plätze belegt, kommt einer dazu. */
+  async function addPlayer(name: string) {
+    const player = newPlayer(name)
+    await savePlayer(player)
+    const all = sortByName([...players!, player])
+    const next = insertSorted(selected, player.id, all.map((p) => p.id))
+    const count = Math.max(playerCount, next.length)
+    setPlayers(all)
+    setSelected(next)
+    setPlayerCount(count)
+    setSheet(next.length < count ? 'choose' : undefined)
   }
 
   async function start() {
@@ -56,6 +73,13 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
     await saveMatch(match)
     onStart(match.id)
   }
+
+  const newPlayerButton = (
+    <button className="accent" disabled={!players || selected.length === MAX_PLAYERS} onClick={() => setSheet('new')}>
+      <span>Neuen Spieler hinzufügen</span>
+      <Plus aria-hidden />
+    </button>
+  )
 
   return (
     <>
@@ -78,11 +102,12 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
               </label>
             </li>
             <li>
-              <button className="accent" onClick={() => setChoosing(true)}>
+              <button className="accent" onClick={() => setSheet('choose')}>
                 <span>{selected.length ? 'Auswahl ändern' : 'Spieler auswählen'}</span>
                 <ChevronRight aria-hidden />
               </button>
             </li>
+            <li>{newPlayerButton}</li>
             {selected.length > 1 && (
               <li>
                 <button className="accent" onClick={() => setSelected(shuffle(selected))}>
@@ -114,8 +139,8 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
         </section>
       </div>
 
-      {choosing && (
-        <Sheet title={`${selected.length} von ${playerCount} Spielern ausgewählt`} closeLabel="Schließen" onClose={() => setChoosing(false)}>
+      {sheet === 'choose' && (
+        <Sheet title={`${selected.length} von ${playerCount} Spielern ausgewählt`} closeLabel="Schließen" onClose={() => setSheet(undefined)}>
           <ul className="list">
             {players?.map((p) => {
               const on = selected.includes(p.id)
@@ -128,8 +153,13 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
                 </li>
               )
             })}
+            <li>{newPlayerButton}</li>
           </ul>
-          {players && players.length < playerCount && <p>Weitere Spieler legst du im Tab „Spieler“ an.</p>}
+        </Sheet>
+      )}
+      {sheet === 'new' && (
+        <Sheet title="Neuer Spieler" onClose={() => setSheet(undefined)}>
+          <PlayerForm others={players!} onSave={addPlayer} />
         </Sheet>
       )}
     </>

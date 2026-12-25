@@ -33,6 +33,7 @@ const dartsOf = (matchId: Id) => IDBKeyRange.bound([matchId], [matchId, []])
 
 /** Enthält auch gelöschte Spieler (deletedAt), damit der Verlauf Namen anzeigen kann. */
 export const getPlayers = async () => (await db).getAll('players')
+export const newPlayer = (name: string): Player => ({ id: newId(), name, type: 'human', createdAt: Date.now(), deletedAt: null })
 export const savePlayer = async (player: Player) => (await db).put('players', player)
 
 export const getMatches = async () => (await db).getAll('matches')

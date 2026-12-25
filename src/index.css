@@ -95,6 +95,11 @@ button {
   transition: opacity 0.15s;
 }
 
+/* Safari und Chrome lassen nach dem Antippen sonst einen blauen, in Listen abgeschnittenen Rahmen stehen */
+:is(button, select, input):focus {
+  outline: none;
+}
+
 button:active {
   opacity: 0.5;
 }
@@ -741,14 +746,25 @@ main > .theme {
   font-size: 11px;
 }
 
-.rest {
-  font-size: 24px;
-  font-weight: 700;
+.game .leg-average {
+  display: block;
+  white-space: nowrap;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
+.rest {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  min-width: 3ch; /* gleicher Platz für jede Punktzahl */
+  font-variant-numeric: tabular-nums;
+}
+
 .average {
+  box-sizing: content-box;
+  min-width: 7.2ch; /* wie „Ø 60,43“, damit nichts umbricht, sobald ein Wert da ist */
+  text-align: center;
   padding: 3px 8px;
   border-radius: 7px;
   background: var(--fill);
@@ -802,18 +818,17 @@ main > .theme {
   outline: 2px solid var(--green);
 }
 
-/* Die 3 Darts als Kacheln, rechts die Summe */
+/* Die 3 Darts als Kacheln mit fester Breite, darunter die Summe */
 .turn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 3.2em));
+  gap: 2px 4px;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .tile {
-  min-width: 2.7em;
-  padding: 0.2em;
+  padding: 0.2em 0;
   border-radius: 0.4em;
   background: var(--tile);
   text-align: center;
@@ -821,8 +836,9 @@ main > .theme {
 }
 
 .turn strong {
-  margin-left: auto;
+  grid-column: 1 / -1;
   font-size: 1.3em;
+  line-height: 1.1;
 }
 
 /* Cricket-Tafel */
@@ -889,8 +905,10 @@ main > .theme {
 .cricket .card {
   container-type: inline-size;
   padding: 4px;
+  text-align: left;
 
   @container (width >= 140px) {
+    .leg-average,
     .row,
     .turn {
       margin-inline: 4px;
@@ -903,8 +921,7 @@ main > .theme {
     font-size: 11px;
   }
 
-  .row,
-  .turn {
+  .row {
     flex-wrap: wrap;
     gap: 2px 4px;
   }
@@ -917,7 +934,7 @@ main > .theme {
   @container (width < 110px) {
     small {
       flex-shrink: 1;
-      text-align: left;
+      font-size: 9px;
     }
 
     .rest {
@@ -935,8 +952,7 @@ main > .theme {
     }
 
     .tile {
-      min-width: 2.2em;
-      padding-inline: 0;
+      letter-spacing: -0.08em; /* Platz für „DBull“ */
     }
   }
 
@@ -969,8 +985,11 @@ main > .theme {
   font-size: 20px;
 }
 
-.active-player > .row > small {
+.active-player .row > small {
   margin-right: auto;
+}
+
+.active-player small {
   font-size: 13px;
 }
 
@@ -1085,7 +1104,7 @@ main > .theme {
     padding: 4px;
   }
 
-  .players:has(li:nth-child(3)) :is(.row, .turn) {
+  .players:has(li:nth-child(3)) .row {
     flex-wrap: wrap;
     gap: 2px;
   }
@@ -1094,20 +1113,18 @@ main > .theme {
     --gap: 4px;
     gap: 4px;
 
+    .leg-average {
+      font-size: 10px;
+    }
+
     .average {
       padding: 1px 2px;
       font-size: 10px;
     }
 
     .turn {
-      flex-wrap: wrap;
       gap: 2px;
       font-size: 9px;
-    }
-
-    .tile {
-      min-width: 2.2em;
-      padding-inline: 0;
     }
   }
 
@@ -1155,8 +1172,7 @@ main > .theme {
 
   .players,
   .active-player {
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 auto;
   }
 
   .pad button {
@@ -1173,7 +1189,7 @@ main > .theme {
       font-size: 28px;
     }
 
-    > .row > small {
+    small {
       font-size: 17px;
     }
 
@@ -1182,12 +1198,17 @@ main > .theme {
     }
 
     .score-value {
-      font-size: min(20vh, 12vw);
+      font-size: min(17vh, 12vw);
     }
 
     .turn {
       font-size: 28px;
     }
+  }
+
+  /* Kleines iPad mit 2 Reihen Spielerfeldern: Die Felder brauchen den Platz */
+  .players:has(li:nth-child(4)) + .active-player .score-value {
+    font-size: min(17vh, 12vw, 36vh - 156px);
   }
 
   .checkout {
@@ -1204,7 +1225,7 @@ main > .theme {
   }
 
   .cricket :is(td, th) {
-    height: calc((100dvh - 320px) / 7);
+    height: calc((100dvh - 442px) / 7);
   }
 
   .cricket {
@@ -1217,6 +1238,7 @@ main > .theme {
   }
 
   .cricket th {
+    line-height: 1;
     font-size: 32px;
     font-weight: 700;
   }
@@ -1270,11 +1292,10 @@ main > .theme {
   }
 
   .players:not(:has(li:nth-child(3))) .rest {
-    font-size: min(72px, 6vw);
+    font-size: min(72px, 5.4vw);
   }
 
   /* Schmale Karten bei 3 und ab 5 Spielern: umbrechen statt überlaufen */
-  .players .turn,
   .players:has(li:nth-child(5)) .row,
   .players:has(li:nth-child(3)):not(:has(li:nth-child(4))) .row {
     flex-wrap: wrap;
@@ -1298,11 +1319,6 @@ main > .theme {
     .turn {
       gap: 2px;
     }
-
-    .tile {
-      min-width: 2.3em;
-      padding-inline: 0;
-    }
   }
 }
 
@@ -1319,6 +1335,22 @@ main > .theme {
   .pad .double,
   .pad .triple {
     font-size: 15px;
+  }
+
+  /* Für eine eigene Zeile fehlt die Höhe: Summe rechts neben den Darts */
+  .game:not(:has(.players li:nth-child(3):last-child)) .players .turn,
+  .active-player .turn {
+    grid-template-columns: repeat(3, minmax(0, 3.2em)) minmax(2.9em, 1fr);
+    align-items: center;
+
+    strong {
+      grid-column: auto;
+      text-align: right;
+    }
+  }
+
+  .game .leg-average.leg-average {
+    font-size: 11px;
   }
 
   /* Karten so hoch wie ihr Inhalt, der Rest gehört dem aktuellen Spieler */
@@ -1394,7 +1426,7 @@ main > .theme {
   }
 
   .cricket :is(td, th) {
-    height: clamp(22px, calc((100dvh - 210px) / 7), 40px);
+    height: clamp(20px, calc((100dvh - 242px) / 7), 40px);
     line-height: 1;
   }
 
@@ -1431,7 +1463,7 @@ main > .theme {
 /* Cricket hochkant: die Tafel bekommt die Höhe, die das Eingabefeld übrig lässt */
 @media (orientation: portrait) {
   .cricket :is(td, th) {
-    height: clamp(26px, calc((100dvh - 470px) / 7), 64px);
+    height: clamp(26px, calc((100dvh - 540px) / 7), 64px);
   }
 }
 
