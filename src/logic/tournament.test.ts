@@ -1,0 +1,97 @@
+import { expect, it } from 'vitest'
+import { emptyRounds, emptySlots } from './bracket'
+import type { MatchState } from './match'
+import type { Id, Match, Playoff, Tournament } from './model'
+import { correctWinner, getFollowing, getTournamentState, startMatch } from './tournament'
+import { setup } from './testUtils'
+
+const { config, format } = setup(['x', 'y'])
+const groupFormat = { legsToWinSet: 2, setsToWinMatch: 1 }
+
+const knockout = (players: string, thirdPlace?: null): Tournament => ({
+  id: 't', name: 'T', size: 4, config, format, createdAt: 0, rounds: emptyRounds(4),
+  slots: [...players].map((id) => (id === '-' ? { type: 'bye' } : { type: 'player', playerId: id })),
+  ...(thirdPlace === null && { thirdPlace }),
+})
+const withGroup = (playoff: Playoff, size: 0 | 2 | 4): Tournament => ({
+  id: 't', name: 'T', size, config, format, createdAt: 0, slots: emptySlots(size), rounds: emptyRounds(size), thirdPlace: null,
+  group: { playerIds: [...'abcd'], format: groupFormat, playoff, matchIds: Array(6).fill(null), deciderId: null },
+})
+
+/** Spielt Match für Match: je Zeichen gewinnt dieser Spieler das nächste Match, beim Entscheidungsleg gilt die Reihenfolge "cab". */
+function run(tournament: Tournament, winners: string[]) {
+  const matches: Match[] = []
+  const states = new Map<Id, MatchState>()
+  const played: string[] = []
+  for (const [i, order] of winners.entries()) {
+    const state = getTournamentState(tournament, matches, states)
+    const started = startMatch(tournament, state, state.next!, `m${i}`, 0)
+    tournament = started.tournament
+    matches.push({ ...started.match, status: 'finished', winnerId: order[0] })
+    states.set(`m${i}`, { places: [...order], legWinners: [order[0]] } as MatchState)
+    played.push(started.match.playerIds.join(''))
+  }
+  return { tournament, matches, states, played, state: getTournamentState(tournament, matches, states) }
+}
+
+it('spielt Gruppe, Platz 3 und Finale in dieser Reihenfolge', () => {
+  const { played, state, matches } = run(withGroup('final', 2), [...'acabacbc'])
+  expect(played).toEqual(['ab', 'cd', 'ca', 'db', 'ad', 'bc', 'bd', 'ac'])
+  expect(state).toMatchObject({ championId: 'c', next: undefined, decider: null })
+  expect(matches[0].format).toEqual(groupFormat)
+  expect(matches[7].format).toEqual(format)
+})
+
+it('spielt nach der Gruppe Halbfinale mit 1. gegen 4. und 2. gegen 3.', () => {
+  const { played, state } = run(withGroup('semifinal', 4), [...'acabacdbab'])
+  expect(played.slice(6)).toEqual(['ad', 'cb', 'ac', 'db'])
+  expect(state.championId).toBe('b')
+})
+
+it('kürt ohne Endrunde den Tabellenersten', () => {
+  expect(run(withGroup('none', 0), [...'acaba']).state.championId).toBeNull()
+  expect(run({ ...withGroup('none', 0), thirdPlace: undefined }, [...'acabac']).state).toMatchObject({ championId: 'a', next: undefined })
+})
+
+it('trennt einen Gleichstand mit einem Entscheidungsleg', () => {
+  // a schlägt b, b schlägt c, c schlägt a, alle schlagen d
+  const open = run(withGroup('final', 2), [...'accbab'])
+  expect(open.state.next).toBe(open.state.decider)
+  expect(open.state.decider!.players).toEqual(['a', 'b', 'c'])
+  expect(open.state.bracket[0][0].players).toEqual([null, null])
+
+  const { state, matches, tournament } = run(withGroup('final', 2), [...'accbab', 'ca'])
+  expect(matches[6].format).toEqual({ legsToWinSet: 1, setsToWinMatch: 1 })
+  expect(state.bracket[0][0].players).toEqual(['c', 'a'])
+  expect(state.thirdPlace!.players).toEqual(['b', 'd'])
+  expect(getFollowing(tournament, 'm0')).toEqual(['m6'])
+})
+
+it('spielt im K.-o.-Turnier um Platz 3, außer bei einem Freilos im Halbfinale', () => {
+  expect(run(knockout('abcd', null), [...'adbd'])).toMatchObject({ played: ['ab', 'cd', 'bc', 'ad'], state: { championId: 'd' } })
+  expect(run(knockout('abcd'), [...'ad']).state.thirdPlace).toBeNull()
+  expect(run(knockout('abc-', null), [...'a']).state).toMatchObject({ thirdPlace: null, next: { players: ['a', 'c'] } })
+})
+
+it('korrigiert den Sieger und bricht nur abhängige Matches ab', () => {
+  const { tournament, matches } = run(knockout('abcd', null), [...'adbd'])
+  expect(getFollowing(tournament, 'm0')).toEqual(['m3', 'm2'])
+  expect(getFollowing(tournament, 'm2')).toEqual([])
+  expect(getFollowing(tournament, 'm3')).toEqual([])
+
+  const result = correctWinner(tournament, matches, 'm0')
+  expect(result.tournament).toMatchObject({ rounds: [['m0', 'm1'], [null]], thirdPlace: null })
+  expect(result.changed).toMatchObject([
+    { id: 'm0', status: 'finished', winnerId: 'b', winnerCorrected: true },
+    { id: 'm2', status: 'aborted' },
+    { id: 'm3', status: 'aborted' },
+  ])
+  // Zweimal korrigiert ist wieder das echte Ergebnis.
+  expect(correctWinner(result.tournament, result.changed, 'm0').changed[0]).toMatchObject({ winnerId: 'a', winnerCorrected: false })
+})
+
+it('setzt nach einer Korrektur in der Gruppe die ganze Endrunde zurück', () => {
+  const { tournament, matches } = run(withGroup('final', 2), [...'acabacbc'])
+  const result = correctWinner(tournament, matches, 'm2')
+  expect(result.tournament).toMatchObject({ rounds: [[null]], thirdPlace: null, group: { matchIds: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'] } })
+})

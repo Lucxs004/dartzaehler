@@ -1,9 +1,6 @@
 // Gruppenphase: Spielplan jeder gegen jeden und Tabelle. Eine Gruppe hat 3 oder 4 Spieler.
 
-import type { BracketSlot, Id } from './model'
-
-/** Was nach der Gruppe kommt: nur die Tabelle, direkt das Finale oder Halbfinale und Finale. */
-export type Playoff = 'none' | 'final' | 'semifinal'
+import type { BracketSlot, Id, Playoff } from './model'
 
 export interface GroupResult {
   playerIds: Id[]

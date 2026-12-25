@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import Segmented from '../components/Segmented'
+import { getMatchState } from '../logic/match'
 import type { Id, Player, Tournament } from '../logic/model'
 import { getCricketStats, getX01Stats, type Game } from '../logic/stats'
+import { getTournamentState } from '../logic/tournament'
 import { getAllDarts, getMatches, getPlayers, getTournaments } from '../storage/db'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -30,7 +32,7 @@ function StatsList({ title, rows }: { title: string; rows: Row[] }) {
 }
 
 export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void }) {
-  const [data, setData] = useState<{ players: Player[]; games: Game[]; tournaments: Tournament[]; loadedAt: number }>()
+  const [data, setData] = useState<{ players: Player[]; games: Game[]; tournaments: Tournament[]; champions: Map<Id, Id | null>; loadedAt: number }>()
   const [selectedId, setSelectedId] = useState<Id>()
   const [period, setPeriod] = useState<'all' | 'recent'>('all')
   const [tournamentId, setTournamentId] = useState<Id>('')
@@ -41,12 +43,14 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
         .filter((m) => m.status === 'finished')
         .sort((a, b) => b.finishedAt! - a.finishedAt!)
         .map((match) => ({ match, darts: darts.filter((d) => d.matchId === match.id) }))
-      setData({ players, games, tournaments, loadedAt: Date.now() })
+      const states = new Map(games.filter((g) => g.match.tournamentId).map((g) => [g.match.id, getMatchState(g.match, g.darts)]))
+      const champions = new Map(tournaments.map((t) => [t.id, getTournamentState(t, matches, states).championId]))
+      setData({ players, games, tournaments, champions, loadedAt: Date.now() })
     })
   }, [])
 
   if (!data) return <h1>Statistik</h1>
-  const { players, games, tournaments, loadedAt } = data
+  const { players, games, tournaments, champions, loadedAt } = data
   const active = players.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name, 'de'))
 
   if (games.length === 0 || active.length === 0) {
@@ -63,8 +67,7 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
     ({ match: m }) =>
       (period === 'all' || m.finishedAt! > loadedAt - 30 * DAY) && (!tournamentId || m.tournamentId === tournamentId),
   )
-  const finals = tournaments.map((t) => t.rounds.at(-1)![0])
-  const titles = filtered.filter(({ match: m }) => m.winnerId === playerId && finals.includes(m.id)).length
+  const titles = tournaments.filter((t) => champions.get(t.id) === playerId && filtered.some(({ match: m }) => m.tournamentId === t.id)).length
   const s = getX01Stats(playerId, filtered)
   const c = getCricketStats(playerId, filtered)
   const name = (id: Id) => players.find((p) => p.id === id)?.name

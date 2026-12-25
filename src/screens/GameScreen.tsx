@@ -3,10 +3,10 @@ import CricketBoard from '../components/CricketBoard'
 import DartPad from '../components/DartPad'
 import Sheet from '../components/Sheet'
 import TurnDisplay from '../components/TurnDisplay'
-import { hasFollowing } from '../logic/bracket'
 import { suggestCheckout } from '../logic/checkout'
 import { createDartRecord, formatAverage, getMatchState, type PlayerState } from '../logic/match'
 import type { DartRecord, Id, Match } from '../logic/model'
+import { getFollowing } from '../logic/tournament'
 import { dartLabel, type Dart } from '../logic/x01'
 import { addDart, deleteMatch, getDarts, getMatch, getPlayers, getTournament, newId, removeLastDart, saveMatch } from '../storage/db'
 import MatchSummary from './MatchSummary'
@@ -18,6 +18,9 @@ interface Game {
   /** Turnierspiel, auf dessen Ergebnis schon ein weiteres Spiel aufbaut. */
   locked: boolean
 }
+
+/** Nur das Entscheidungsleg einer Gruppe hat im Turnier mehr als 2 Spieler. */
+const isDecider = (match: Match) => !!match.tournamentId && match.playerIds.length > 2
 
 interface Props {
   matchId: Id
@@ -35,7 +38,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     void Promise.all([getMatch(matchId), getDarts(matchId), getPlayers()]).then(async ([match, darts, players]) => {
       if (!match) return
       const tournament = match.tournamentId ? await getTournament(match.tournamentId) : undefined
-      const locked = match.winnerCorrected || (!!tournament && hasFollowing(tournament, matchId))
+      const locked = match.winnerCorrected || (!!tournament && getFollowing(tournament, matchId).length > 0)
       setGame({ match, darts, names: new Map(players.map((p) => [p.id, p.name])), locked })
     })
   }, [matchId])
@@ -51,7 +54,8 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     const next: Match = {
       ...match,
       winnerId: places[0] ?? null,
-      playOn: match.playOn && places.length > 0,
+      // Beim Entscheidungsleg im Turnier werden immer alle Plätze ausgespielt.
+      playOn: isDecider(match) || (match.playOn && places.length > 0),
       status: over ? 'finished' : 'running',
       finishedAt: over ? Date.now() : null,
     }

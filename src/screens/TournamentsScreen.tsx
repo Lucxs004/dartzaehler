@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight, Plus } from 'lucide-react'
-import { getBracket } from '../logic/bracket'
-import type { Id, Match, Tournament } from '../logic/model'
-import { getMatches, getPlayers, getTournaments } from '../storage/db'
+import type { Id, Tournament } from '../logic/model'
+import { getTournamentState } from '../logic/tournament'
+import { getFinalStates, getMatches, getPlayers, getTournaments } from '../storage/db'
 
 export default function TournamentsScreen({ onNew, onOpen }: { onNew: () => void; onOpen: (id: Id) => void }) {
-  const [data, setData] = useState<{ tournaments: Tournament[]; matches: Match[]; names: Map<Id, string> }>()
+  const [data, setData] = useState<{ tournaments: Tournament[]; champions: Map<Id, string | undefined> }>()
 
   useEffect(() => {
-    void Promise.all([getTournaments(), getMatches(), getPlayers()]).then(([tournaments, matches, players]) =>
-      setData({ tournaments: tournaments.sort((a, b) => b.createdAt - a.createdAt), matches, names: new Map(players.map((p) => [p.id, p.name])) }),
-    )
+    void Promise.all([getTournaments(), getMatches(), getPlayers()]).then(async ([tournaments, matches, players]) => {
+      const states = await getFinalStates(matches.filter((m) => m.tournamentId))
+      const champion = (t: Tournament) => players.find((p) => p.id === getTournamentState(t, matches, states).championId)?.name
+      setData({ tournaments: tournaments.sort((a, b) => b.createdAt - a.createdAt), champions: new Map(tournaments.map((t) => [t.id, champion(t)])) })
+    })
   }, [])
 
   return (
@@ -27,13 +29,13 @@ export default function TournamentsScreen({ onNew, onOpen }: { onNew: () => void
       {data && data.tournaments.length > 0 && (
         <ul className="list">
           {data.tournaments.map((t) => {
-            const { winnerId } = getBracket(t, data.matches).at(-1)![0]
+            const champion = data.champions.get(t.id)
             return (
               <li key={t.id}>
                 <button onClick={() => onOpen(t.id)}>
                   <span>
                     {t.name}
-                    <small>{winnerId ? `${data.names.get(winnerId)} gewinnt` : 'läuft'}</small>
+                    <small>{champion ? `${champion} gewinnt` : 'läuft'}</small>
                   </span>
                   <ChevronRight aria-hidden />
                 </button>

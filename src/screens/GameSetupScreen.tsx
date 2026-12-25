@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import GameSettings from '../components/GameSettings'
+import GameSettings, { FormatSettings } from '../components/GameSettings'
 import Sheet from '../components/Sheet'
 import type { GameConfig, Id, Match, MatchFormat, Player } from '../logic/model'
 import { shuffle } from '../logic/shuffle'
@@ -95,7 +95,8 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
         </section>
 
         <section>
-          <GameSettings config={config} format={format} onConfig={setConfig} onFormat={setFormat} />
+          <GameSettings config={config} onConfig={setConfig} />
+          <FormatSettings format={format} onFormat={setFormat} />
 
           <button className="primary wide" disabled={selected.length !== playerCount} onClick={start}>
             Spiel starten

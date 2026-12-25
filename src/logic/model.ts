@@ -83,12 +83,31 @@ export type BracketSlot =
   | { type: 'bye' }
   | { type: 'player'; playerId: Id }
 
+/** Was nach der Gruppe kommt: nur die Tabelle, direkt das Finale oder Halbfinale und Finale. */
+export type Playoff = 'none' | 'final' | 'semifinal'
+
+export interface Group {
+  playerIds: Id[] // 3 oder 4
+  format: MatchFormat
+  playoff: Playoff
+  /** Ein Eintrag je Paarung aus getGroupPairs(), null = noch nicht gestartet. */
+  matchIds: (Id | null)[]
+  /** Entscheidungsleg, wenn die Tabelle Spieler nicht trennen kann. */
+  deciderId: Id | null
+}
+
 export interface Tournament {
   id: Id
   name: string
-  size: BracketSize
+  /** Plätze im Turnierbaum. Nach einer Gruppe 0 (nur Tabelle), 2 (Finale) oder 4 (Halbfinale). */
+  size: BracketSize | 0 | 2
   config: GameConfig
+  /** Für alle Matches außer denen der Gruppe. */
   format: MatchFormat
+  /** Nur mit Gruppenphase. Die Plätze im Baum ergeben sich dann aus der Tabelle, slots bleibt leer. */
+  group?: Group
+  /** Match um Platz 3, null = noch nicht gestartet. Fehlt, wenn es nicht gespielt wird. */
+  thirdPlace?: Id | null
   /** Plätze der ersten Runde, Länge = size. Platz 2i spielt gegen Platz 2i + 1. */
   slots: BracketSlot[]
   /**
