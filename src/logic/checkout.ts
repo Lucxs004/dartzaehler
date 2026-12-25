@@ -4,9 +4,10 @@ import type { OutRule } from './model'
 import { dartValue, type Dart, type Multiplier } from './x01'
 
 const SEGMENTS = [...Array.from({ length: 20 }, (_, i) => 20 - i), 25]
-const ALL: Dart[] = ([1, 2, 3] as Multiplier[]).flatMap((multiplier) =>
-  SEGMENTS.filter((s) => s < 25 || multiplier < 3).map((segment) => ({ segment, multiplier })),
-)
+// Höchster Wert zuerst: bei gleichen Kosten steht der größte Wurf vorn (T20 1 D20 statt 1 T20 D20).
+const ALL: Dart[] = ([1, 2, 3] as Multiplier[])
+  .flatMap((multiplier) => SEGMENTS.filter((s) => s < 25 || multiplier < 3).map((segment) => ({ segment, multiplier })))
+  .sort((a, b) => dartValue(b) - dartValue(a))
 
 // Je kleiner, desto lieber. Nur die Reihenfolge der Vorschläge hängt davon ab, nicht ihre Richtigkeit.
 const EXTRA_DART = 3
