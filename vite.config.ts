@@ -3,7 +3,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Unterpfad auf GitHub Pages: https://lucxs004.github.io/dartzaehler/
+const base = '/dartzaehler/'
+
 export default defineConfig({
+  base,
   server: {
     host: true, // im WLAN erreichbar -> Test am echten Handy/Tablet
     port: 5173,
@@ -26,7 +30,8 @@ export default defineConfig({
         orientation: 'any',
         background_color: '#111827',
         theme_color: '#111827',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
