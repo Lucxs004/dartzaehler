@@ -1,4 +1,4 @@
-# Dartzähler-App – Projektübersicht
+# Dart Counter – Projektübersicht
 
 > Grobe Übersicht als Grundlage für die Ablaufplanung mit Claude Code.
 > Stand: 25.12.2026

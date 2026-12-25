@@ -24,9 +24,9 @@ it('stellt nach dem Import genau den gesicherten Stand her', async () => {
 it('lehnt fremde, neuere und beschädigte Dateien ab', async () => {
   const backup = await createBackup()
   const parse = (change: object) => () => parseBackup(JSON.stringify({ ...backup, ...change }))
-  expect(() => parseBackup('kein JSON')).toThrow('keine Dartzähler-Sicherung')
-  expect(() => parseBackup('null')).toThrow('keine Dartzähler-Sicherung')
-  expect(parse({ app: 'andere' })).toThrow('keine Dartzähler-Sicherung')
+  expect(() => parseBackup('kein JSON')).toThrow('keine Sicherung von Dart Counter')
+  expect(() => parseBackup('null')).toThrow('keine Sicherung von Dart Counter')
+  expect(parse({ app: 'andere' })).toThrow('keine Sicherung von Dart Counter')
   expect(parse({ schemaVersion: 99 })).toThrow('neueren Version')
   expect(parse({ matches: undefined })).toThrow('beschädigt')
   expect(parse({ players: [] })).toThrow('beschädigt')

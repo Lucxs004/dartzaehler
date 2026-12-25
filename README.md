@@ -1,4 +1,4 @@
-# 🎯 Dartzähler
+# Dart Counter
 
 Open-Source-Dart-Punktezähler als **PWA** (Progressive Web App) für **Handy und Tablet**.
 Läuft offline, ohne Account, ohne App-Store.
