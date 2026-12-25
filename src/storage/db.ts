@@ -43,6 +43,8 @@ export const saveTournament = async (tournament: Tournament) => (await db).put('
 /** In Wurfreihenfolge. */
 export const getDarts = async (matchId: Id) => (await db).getAll('darts', dartsOf(matchId))
 
+export const getAllDarts = async () => (await db).getAll('darts')
+
 /** Schlägt fehl, wenn die laufende Nummer schon vergeben ist. */
 export const addDart = async (dart: DartRecord) => (await db).add('darts', dart)
 

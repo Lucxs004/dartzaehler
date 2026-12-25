@@ -123,12 +123,14 @@ button:disabled {
   overflow: hidden;
 }
 
-.list li + li {
+.list li + li,
+.list div + div {
   border-top: 0.5px solid var(--line);
 }
 
 .list button {
   width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -269,6 +271,24 @@ button:disabled {
   padding: 0 16px;
   border: none;
   background: none;
+  text-align: right;
+}
+
+.list dt,
+.list dd {
+  margin: 0;
+}
+
+.list div:has(> dt) {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.list dd {
+  color: var(--text-2);
   text-align: right;
 }
 
@@ -543,7 +563,7 @@ small {
   }
 }
 
-/* Setup im Querformat zweispaltig */
+/* Setup und Statistik im Querformat zweispaltig */
 @media (min-width: 700px) and (orientation: landscape) {
   .columns {
     display: grid;

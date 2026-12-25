@@ -5,6 +5,7 @@ import GameScreen from './screens/GameScreen'
 import GameSetupScreen from './screens/GameSetupScreen'
 import PlayScreen from './screens/PlayScreen'
 import PlayersScreen from './screens/PlayersScreen'
+import StatsScreen from './screens/StatsScreen'
 
 const TABS = [
   { id: 'play', label: 'Spielen', Icon: Target },
@@ -43,7 +44,7 @@ export default function App() {
           ))}
         {tab === 'tournament' && <EmptyScreen title="Turnier" text="Noch keine Turniere" />}
         {tab === 'players' && <PlayersScreen />}
-        {tab === 'stats' && <EmptyScreen title="Statistik" text="Noch keine Spiele" />}
+        {tab === 'stats' && <StatsScreen onOpen={openMatch} />}
       </main>
       <nav className="tabbar">
         {TABS.map(({ id, label, Icon }) => (
