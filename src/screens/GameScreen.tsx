@@ -7,7 +7,7 @@ import { suggestCheckout } from '../logic/checkout'
 import { createDartRecord, formatAverage, getMatchState, type PlayerState } from '../logic/match'
 import type { DartRecord, Id, Match } from '../logic/model'
 import { dartLabel, type Dart } from '../logic/x01'
-import { addDart, getDarts, getMatch, getPlayers, newId, removeLastDart, saveMatch } from '../storage/db'
+import { addDart, deleteMatch, getDarts, getMatch, getPlayers, newId, removeLastDart, saveMatch } from '../storage/db'
 import MatchSummary from './MatchSummary'
 
 interface Game {
@@ -25,7 +25,7 @@ interface Props {
 export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   const [game, setGame] = useState<Game>()
   const [saveFailed, setSaveFailed] = useState(false)
-  const [confirmAbort, setConfirmAbort] = useState(false)
+  const [confirmEnd, setConfirmEnd] = useState(false)
   useWakeLock()
 
   useEffect(() => {
@@ -41,10 +41,17 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
 
   /** Zeigt den neuen Stand sofort an und speichert Darts und Match-Ergebnis im Hintergrund. */
   function update(nextDarts: DartRecord[], saveDart: Promise<unknown>) {
-    const { winnerId } = getMatchState(match, nextDarts)
-    const next: Match = { ...match, winnerId, status: winnerId ? 'finished' : 'running', finishedAt: winnerId ? Date.now() : null }
+    const { places, over } = getMatchState(match, nextDarts)
+    const next: Match = {
+      ...match,
+      winnerId: places[0] ?? null,
+      playOn: match.playOn && places.length > 0,
+      status: over ? 'finished' : 'running',
+      finishedAt: over ? Date.now() : null,
+    }
     setGame({ match: next, darts: nextDarts, names })
-    const saveResult = winnerId !== match.winnerId ? saveMatch(next) : null
+    const changed = next.status !== match.status || next.winnerId !== match.winnerId
+    const saveResult = changed ? saveMatch(next) : null
     Promise.all([saveDart, saveResult]).catch(() => setSaveFailed(true))
   }
 
@@ -55,13 +62,26 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
 
   const undo = () => update(darts.slice(0, -1), removeLastDart(match.id))
 
-  async function leave(status: 'paused' | 'aborted') {
-    await saveMatch({ ...match, status, finishedAt: status === 'aborted' ? Date.now() : null })
+  async function pause() {
+    await saveMatch({ ...match, status: 'paused' })
     onExit()
   }
 
+  async function discard() {
+    await deleteMatch(match.id)
+    onExit()
+  }
+
+  /** Wechselt zwischen Zusammenfassung und Spiel um die weiteren Plätze. */
+  async function setPlayOn(playOn: boolean) {
+    const next: Match = { ...match, playOn: true, status: playOn ? 'running' : 'finished', finishedAt: playOn ? null : Date.now() }
+    await saveMatch(next)
+    setConfirmEnd(false)
+    setGame({ match: next, darts, names })
+  }
+
   async function rematch() {
-    const next: Match = { ...match, id: newId(), status: 'running', winnerId: null, winnerCorrected: false, tournamentId: null, createdAt: Date.now(), finishedAt: null }
+    const next: Match = { ...match, id: newId(), status: 'running', winnerId: null, playOn: false, winnerCorrected: false, tournamentId: null, createdAt: Date.now(), finishedAt: null }
     await saveMatch(next)
     onOpen(next.id)
   }
@@ -69,8 +89,21 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   const showSets = match.format.setsToWinMatch > 1
   const score = (p: PlayerState) => `${showSets ? `${p.sets} Sets · ` : ''}${p.legs} Legs`
 
-  if (state.winnerId) {
-    return <MatchSummary cricket={match.config.mode === 'cricket'} state={state} names={names} showSets={showSets} onRematch={rematch} onExit={onExit} onUndo={undo} />
+  if (match.status === 'finished') {
+    const canPlayOn = state.places.length < state.players.length - 1
+    return (
+      <MatchSummary
+        cricket={match.config.mode === 'cricket'}
+        state={state}
+        names={names}
+        showSets={showSets}
+        onPlayOn={canPlayOn ? () => setPlayOn(true) : undefined}
+        onRematch={rematch}
+        onExit={onExit}
+        onUndo={undo}
+        onDiscard={discard}
+      />
+    )
   }
 
   const dartsLeft = state.newTurn ? 3 : 3 - active.turn.length
@@ -80,13 +113,13 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   return (
     <div className="game">
       <header>
-        <button className="back" onClick={() => leave('paused')}>
+        <button className="back" onClick={pause}>
           Pause
         </button>
         <span>
           {showSets && `Set ${state.setNo} · `}Leg {state.legNo}
         </span>
-        <button className="back danger" onClick={() => setConfirmAbort(true)}>
+        <button className="back danger" onClick={() => setConfirmEnd(true)}>
           Beenden
         </button>
       </header>
@@ -120,11 +153,15 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
 
       <DartPad onDart={throwDart} onUndo={darts.length > 0 ? undo : undefined} />
 
-      {confirmAbort && (
-        <Sheet title="Spiel beenden?" onClose={() => setConfirmAbort(false)}>
-          <p>Es zählt dann nicht für die Statistik und lässt sich nicht fortsetzen.</p>
-          <button className="danger" onClick={() => leave('aborted')}>
-            Spiel beenden
+      {confirmEnd && (
+        <Sheet title="Spiel beenden?" onClose={() => setConfirmEnd(false)}>
+          {match.winnerId ? (
+            <button onClick={() => setPlayOn(false)}>Beenden und Ergebnis behalten</button>
+          ) : (
+            <p>Es wird gelöscht und zählt nicht für die Statistik.</p>
+          )}
+          <button className="danger" onClick={discard}>
+            Spiel verwerfen
           </button>
         </Sheet>
       )}

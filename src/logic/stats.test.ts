@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest'
 import { getMatchState } from './match'
+import type { Match } from './model'
 import { getCricketStats, getX01Stats, type Game } from './stats'
 import { play, setup, setupCricket } from './testUtils'
 
 function finished(text: string, options?: Parameters<typeof setup>[1]): Game {
   const match = setup(['a', 'b'], options)
   const darts = play(match, text)
-  const { winnerId } = getMatchState(match, darts)
+  const [winnerId] = getMatchState(match, darts).places
   if (!winnerId) throw new Error('Match ist nicht zu Ende')
   return { match: { ...match, status: 'finished', winnerId }, darts }
 }
@@ -62,4 +63,11 @@ it('berechnet Marks pro Runde getrennt von X01', () => {
   expect(getCricketStats('a', games).marksPerRound).toBeCloseTo((21 / 8) * 3)
   expect(getCricketStats('b', games)).toMatchObject({ legWinRate: 0, bestRound: 1 })
   expect(getX01Stats('a', games).matches).toBe(0)
+})
+
+it('zählt beim Spiel um die Plätze nur den ersten Sieger als Leg-Gewinner', () => {
+  const match: Match = { ...setup(['a', 'b', 'c']), playOn: true, status: 'finished', winnerId: 'a' }
+  const games: Game[] = [{ match, darts: play(match, 'T20 1 D20 T20 1 D20') }]
+  expect(getX01Stats('a', games)).toMatchObject({ legs: 1, legWinRate: 1, matchWinRate: 1 })
+  expect(getX01Stats('b', games)).toMatchObject({ legs: 1, legWinRate: 0, matchWinRate: 0, highestFinish: 101, bestLeg: null })
 })
