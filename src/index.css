@@ -446,8 +446,6 @@ small {
 
 .tournament .wide {
   margin: 0 auto;
-  position: sticky; /* am Handy beim Scrollen immer erreichbar */
-  bottom: 0;
 }
 
 /* Schmale Bildschirme: seitlich schieben */
@@ -924,6 +922,14 @@ small {
 
 .pad:has(.triple[aria-pressed='true']) button:not(.double, .undo) {
   border-color: var(--red);
+}
+
+/* Hochformat: Der Knopf fürs nächste Turnierspiel bleibt beim Scrollen erreichbar */
+@media (orientation: portrait) {
+  .tournament .wide {
+    position: sticky;
+    bottom: 0;
+  }
 }
 
 /* Hochformat: ab 4 Spielern alles kompakter */
