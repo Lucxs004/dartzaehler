@@ -28,8 +28,8 @@ export default defineConfig({
         lang: 'de',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#111827',
-        theme_color: '#111827',
+        background_color: '#f2f2f7',
+        theme_color: '#f2f2f7',
         start_url: base,
         scope: base,
         icons: [
