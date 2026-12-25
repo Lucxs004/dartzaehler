@@ -20,6 +20,10 @@ export function dartValue(d: Dart): number {
   return d.segment * d.multiplier
 }
 
+/** Anzeige eines Darts, z. B. "T20", "20", "DBull" oder "0" für Miss. */
+export const dartLabel = ({ segment, multiplier }: Dart) =>
+  segment === 0 ? '0' : ['', '', 'D', 'T'][multiplier] + (segment === 25 ? 'Bull' : segment)
+
 /**
  * Wertet eine Aufnahme (max. 3 Darts) aus.
  * Double-Out: Rest muss mit einem Double (inkl. Bull 50) auf genau 0 gebracht werden.

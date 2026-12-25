@@ -239,78 +239,268 @@ button:disabled {
   color: var(--green);
 }
 
+/* Formulare */
+
+.list-title {
+  max-width: 700px;
+  margin: 0 auto 8px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.list label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-left: 16px;
+}
+
+.list select {
+  font: inherit;
+  color: var(--text-2);
+  min-height: 48px;
+  min-width: 96px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  text-align: right;
+}
+
+.list .hint {
+  padding: 14px 16px;
+  color: var(--text-2);
+}
+
+.list small {
+  display: block;
+  text-align: left;
+}
+
+small {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.segmented {
+  display: flex;
+  background: var(--fill);
+}
+
+.segmented button {
+  justify-content: center;
+  margin: 3px;
+  border-radius: 8px;
+  background: none;
+}
+
+.segmented [aria-pressed='true'] {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.wide {
+  display: block;
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto 12px;
+}
+
+.back {
+  background: none;
+  color: var(--green);
+  padding: 0;
+}
+
 /* Spiel */
 
 .game {
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
-.score {
+.game header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+/* 1 bis 3 Spieler teilen sich die ganze Breite */
+.players:not(:has(li:nth-child(4))) {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: 1fr;
+}
+
+.players li {
+  min-width: 0;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--surface);
   text-align: center;
 }
 
-.score-value {
-  font-size: clamp(4rem, 20vw, 8rem);
+.players [aria-current] {
+  border-color: var(--green);
+}
+
+.players .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.players .rest {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.players small {
+  font-size: 11px;
+}
+
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn strong {
+  min-width: 100%;
+  min-height: 1.3em;
+  font-size: 17px;
+}
+
+.active-player {
+  text-align: center;
+}
+
+.active-player .score-value {
+  font-size: clamp(5rem, 14vh, 9rem);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.darts {
-  display: flex;
-  justify-content: center;
+.active-player .turn {
   gap: 16px;
-  font-size: 1.4rem;
-  margin-top: 8px;
+  font-size: 22px;
 }
 
-.message {
-  min-height: 1.5em;
-  font-size: 1.3rem;
+/* Gegengewicht zur Summe, damit die Darts mittig stehen */
+.active-player .turn::before {
+  content: '';
 }
 
-.mult {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.active-player .turn::before,
+.active-player .turn strong {
+  min-width: 3em;
+  font-size: 22px;
 }
 
-.mult .active {
-  background: var(--text-2);
-  color: var(--bg);
-}
-
-.mult .active.double {
-  background: var(--green);
-  color: var(--on-accent);
-}
-
-.mult .active.triple {
-  background: var(--red);
-  color: var(--on-accent);
+.checkout {
+  min-height: 1.4em;
+  color: var(--green);
+  font-weight: 600;
+  white-space: pre;
 }
 
 .pad {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-auto-rows: minmax(48px, 1fr);
+  gap: 6px;
 }
 
 .pad button {
-  font-size: 1.4rem;
+  padding: 0;
+  font-size: 22px;
 }
 
-/* Tablet quer: mehr Spalten */
+.pad .double,
+.pad .triple {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pad .double {
+  color: var(--green);
+}
+
+.pad .triple {
+  color: var(--red);
+}
+
+.pad .double[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--on-accent);
+}
+
+.pad .triple[aria-pressed='true'] {
+  background: var(--red);
+  color: var(--on-accent);
+}
+
+/* Ab 5 Spielern im Hochformat kompakter, damit das Eingabefeld auf den Bildschirm passt */
+@media (orientation: portrait) {
+  .game:has(.players li:nth-child(5)) {
+    .players li {
+      padding: 2px;
+    }
+
+    .players .rest {
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .players .turn {
+      gap: 0 3px;
+      font-size: 10px;
+    }
+
+    .players .turn strong {
+      font-size: 14px;
+    }
+
+    .active-player .name {
+      display: none;
+    }
+
+    .active-player .score-value {
+      font-size: 4rem;
+    }
+  }
+}
+
+/* Tablet quer: 7 Spalten, die drei letzten Tasten doppelt breit */
 @media (min-width: 700px) and (orientation: landscape) {
   .pad {
     grid-template-columns: repeat(7, 1fr);
   }
 
-  .score-value {
-    font-size: 6rem;
+  .pad .double,
+  .pad .triple,
+  .pad .undo {
+    grid-column: span 2;
   }
 }

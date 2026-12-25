@@ -29,6 +29,7 @@ it('kennt alle Reste ohne Checkout', () => {
 it('schlägt übliche Wege vor', () => {
   expect(label(170)).toBe('T20 T20 D25')
   expect(label(167)).toBe('T20 T19 D25')
+  expect(label(101)).toBe('T20 1 D20')
   expect(label(100)).toBe('T20 D20')
   expect(label(60)).toBe('20 D20')
   expect(label(40)).toBe('D20')

@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/x01-game)
+**Erledigt:** Issues #7, #8 und #9: X01 ist spielbar (Setup, Eingabefeld, Summe der Runde, Spielbildschirm). Im Browser mit
+1, 2 und 8 Spielern geprüft, in 375 × 812, 375 × 667 und 1180 × 820.
+**Entscheidungen:** Wurfreihenfolge = Reihenfolge beim Antippen, dazu ein Knopf für Zufall. Jeder Dart wird sofort gespeichert.
+**Offen / Probleme:** Auf sehr kleinen Handys (375 × 667) muss man bei 8 Spielern leicht scrollen (46 px).
+Wake Lock ist nur auf echten Geräten prüfbar (Issue #19).
+**Nächster Schritt:** Issue #10.
+
 ## 2026-12-25 – Lucas (Branch: lucas/match-logic)
 **Erledigt:** Issues #5 und #6: Spielstand (`match.ts`) und Checkout-Vorschläge (`checkout.ts`) mit 14 Tests.
 **Entscheidungen:** `getMatchState()` rechnet bei jedem Dart das ganze Match neu, dadurch braucht Undo keine eigene Logik.

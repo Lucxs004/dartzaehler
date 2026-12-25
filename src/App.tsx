@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { ChartNoAxesColumn, Target, Trophy, Users } from 'lucide-react'
+import type { Id } from './logic/model'
+import GameScreen from './screens/GameScreen'
+import GameSetupScreen from './screens/GameSetupScreen'
 import PlayScreen from './screens/PlayScreen'
 import PlayersScreen from './screens/PlayersScreen'
 
@@ -12,11 +15,32 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('play')
+  const [setup, setSetup] = useState(false)
+  const [matchId, setMatchId] = useState<Id>()
+
+  function openMatch(id: Id) {
+    setSetup(false)
+    setMatchId(id)
+  }
+
+  // Während eines Spiels ohne Tab-Leiste
+  if (matchId) {
+    return (
+      <main>
+        <GameScreen matchId={matchId} onExit={() => setMatchId(undefined)} />
+      </main>
+    )
+  }
 
   return (
     <>
       <main>
-        {tab === 'play' && <PlayScreen />}
+        {tab === 'play' &&
+          (setup ? (
+            <GameSetupScreen onStart={openMatch} onCancel={() => setSetup(false)} />
+          ) : (
+            <PlayScreen onNew={() => setSetup(true)} onOpen={openMatch} />
+          ))}
         {tab === 'tournament' && <EmptyScreen title="Turnier" text="Noch keine Turniere" />}
         {tab === 'players' && <PlayersScreen />}
         {tab === 'stats' && <EmptyScreen title="Statistik" text="Noch keine Spiele" />}
