@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CricketBoard from '../components/CricketBoard'
 import DartPad from '../components/DartPad'
 import Sheet from '../components/Sheet'
+import ThemeButton from '../components/ThemeButton'
 import TurnDisplay from '../components/TurnDisplay'
 import { suggestCheckout } from '../logic/checkout'
 import { createDartRecord, formatAverage, getMatchState, type PlayerState } from '../logic/match'
@@ -147,6 +148,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
           <span>
             {showSets && `Set ${state.setNo} · `}Leg {state.legNo}
           </span>
+          <ThemeButton />
           <button className="back danger" onClick={() => setConfirmEnd(true)}>
             Beenden
           </button>

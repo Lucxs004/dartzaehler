@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChartNoAxesColumn, Target, Trophy, Users } from 'lucide-react'
+import ThemeButton from './components/ThemeButton'
 import type { Id } from './logic/model'
 import BracketScreen from './screens/BracketScreen'
 import GameScreen from './screens/GameScreen'
@@ -40,6 +41,7 @@ export default function App() {
   return (
     <>
       <main>
+        {!(tab === 'play' && setup) && !(tab === 'tournament' && tournament) && <ThemeButton />}
         {tab === 'play' &&
           (setup ? (
             <GameSetupScreen onStart={openMatch} onCancel={() => setSetup(false)} />

@@ -35,9 +35,9 @@ export interface MatchState {
   legWinners: Id[]
 }
 
-/** Durchschnitt pro 3 Darts, z. B. "60,4". Bei Cricket sind das die Marks pro Runde. */
+/** Durchschnitt pro 3 Darts, z. B. "60,43". Bei Cricket sind das die Marks pro Runde. */
 export const formatAverage = ({ points, darts }: PlayerState) =>
-  darts ? ((points / darts) * 3).toFixed(1).replace('.', ',') : '–'
+  darts ? ((points / darts) * 3).toFixed(2).replace('.', ',') : '–'
 
 const sum = (darts: Dart[]) => darts.reduce((total, d) => total + dartValue(d), 0)
 

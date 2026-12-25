@@ -1,7 +1,7 @@
 /* iOS-Look, mobile-first. Farben und Regeln: PROJEKTUEBERSICHT.md, Abschnitt 5.2 */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f2f2f7;
   --surface: #ffffff;
   --fill: #e5e5ea;
@@ -22,22 +22,21 @@
   -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --fill: #2c2c2e;
-    --line: #38383a;
-    --key-border: #7c7c80;
-    --tile: #48484a;
-    --text: #ffffff;
-    --text-2: #aeaeb2;
-    --green: #34b27a;
-    --red: #f0605a;
-    --sand: #d9b676;
-    --miss-border: #ffffff;
-    --on-accent: #000000;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --fill: #2c2c2e;
+  --line: #38383a;
+  --key-border: #7c7c80;
+  --tile: #48484a;
+  --text: #ffffff;
+  --text-2: #aeaeb2;
+  --green: #34b27a;
+  --red: #f0605a;
+  --sand: #d9b676;
+  --miss-border: #ffffff;
+  --on-accent: #000000;
 }
 
 * {
@@ -180,11 +179,9 @@ button:disabled {
 }
 
 /* Dunkel: Sheet hebt sich vom schwarzen Hintergrund ab */
-@media (prefers-color-scheme: dark) {
-  .sheet {
-    --bg: #1c1c1e;
-    --surface: #2c2c2e;
-  }
+[data-theme='dark'] .sheet {
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
 }
 
 .sheet::backdrop {
@@ -372,6 +369,16 @@ small {
 
 .back:not(.danger) {
   color: var(--green);
+}
+
+.theme svg {
+  display: block;
+  margin: 0 auto;
+}
+
+main > .theme {
+  float: right;
+  margin-top: 10px;
 }
 
 .summary {
@@ -1186,7 +1193,7 @@ small {
   }
 
   .players:not(:has(li:nth-child(3))) .rest {
-    font-size: 72px;
+    font-size: min(72px, 6vw);
   }
 
   /* Schmale Karten bei 3 und ab 5 Spielern: umbrechen statt überlaufen */

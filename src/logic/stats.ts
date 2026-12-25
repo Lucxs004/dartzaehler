@@ -12,8 +12,10 @@ export interface Game {
 /** null = noch kein Wert, z. B. ohne gewonnenes Leg. Quoten von 0 bis 1. */
 export interface X01Stats {
   matches: number
+  matchWins: number
   matchWinRate: number | null
   legs: number
+  legWins: number
   legWinRate: number | null
   average: number | null
   first9Average: number | null
@@ -74,8 +76,10 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
 
   return {
     matches,
+    matchWins,
     matchWinRate: ratio(matchWins, matches),
     legs,
+    legWins: wonLegs.length,
     legWinRate: ratio(wonLegs.length, legs),
     average: ratio(points * 3, darts),
     first9Average: ratio(first9Points * 3, first9Darts),
@@ -90,8 +94,10 @@ export function getX01Stats(playerId: Id, games: Game[]): X01Stats {
 
 export interface CricketStats {
   matches: number
+  matchWins: number
   matchWinRate: number | null
   legs: number
+  legWins: number
   legWinRate: number | null
   marksPerRound: number | null
   bestRound: number | null // Marks
@@ -113,8 +119,10 @@ export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
   }
   return {
     matches,
+    matchWins,
     matchWinRate: ratio(matchWins, matches),
     legs,
+    legWins,
     legWinRate: ratio(legWins, legs),
     marksPerRound: ratio(marks * 3, darts),
     bestRound: matches ? bestRound : null,

@@ -15,6 +15,15 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: claude/project-thread-9qgjss)
+**Erledigt:** Knopf für Hell- und Dunkelmodus auf den vier Hauptseiten und im Spiel. Averages mit zwei Nachkommastellen,
+in der Statistik mit Ø. Matches und Legs dort als „5 von 8 gewonnen · 63 %“.
+**Entscheidungen:** Die Wahl steht in `localStorage` (`theme`), nicht in der Datenbank oder Sicherung. Ohne eigene Wahl,
+oder wenn sie zum Gerät passt, gilt die Geräteeinstellung. Farben hängen jetzt an `data-theme` am `html`-Element statt an
+`prefers-color-scheme`. `X01Stats` und `CricketStats` haben zusätzlich `matchWins` und `legWins`.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19), Datensicherung dort testen (#18).
+
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-90d4el)
 **Erledigt:** Die Zahlentasten bei Cricket stehen jetzt aufsteigend von 15 bis 20, danach folgt Bull.
 **Entscheidungen:** Nur das Eingabefeld ist geändert (`DartPad`). Die Tafel zeigt weiterhin 20 bis 15 und Bull.

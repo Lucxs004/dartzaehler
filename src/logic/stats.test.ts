@@ -50,7 +50,7 @@ it('ordnet jede Aufnahme genau einem Bereich zu', () => {
 it('zählt nur beendete Matches und alle ihre Legs', () => {
   const game = finished('T20 1 D20 T20 1 D20 T20 1 D20', { legs: 2 })
   const aborted: Game = { ...game, match: { ...game.match, status: 'aborted' } }
-  expect(getX01Stats('b', [game, aborted])).toMatchObject({ matches: 1, legs: 3, matchWinRate: 0 })
+  expect(getX01Stats('b', [game, aborted])).toMatchObject({ matches: 1, matchWins: 0, matchWinRate: 0, legs: 3, legWins: 1 })
   expect(getX01Stats('b', [game]).legWinRate).toBeCloseTo(1 / 3)
 })
 
@@ -59,7 +59,7 @@ it('berechnet Marks pro Runde getrennt von X01', () => {
   // a: 9 + 9 + 3 Marks mit 8 Darts, b: 1 Mark mit 6 Darts
   const darts = play(match, 'T20 T19 T18 20 0 0 T17 T16 T15 0 0 0 25 D25')
   const games: Game[] = [{ match: { ...match, status: 'finished', winnerId: 'a' }, darts }]
-  expect(getCricketStats('a', games)).toMatchObject({ matches: 1, matchWinRate: 1, legWinRate: 1, bestRound: 9 })
+  expect(getCricketStats('a', games)).toMatchObject({ matches: 1, matchWins: 1, matchWinRate: 1, legWins: 1, legWinRate: 1, bestRound: 9 })
   expect(getCricketStats('a', games).marksPerRound).toBeCloseTo((21 / 8) * 3)
   expect(getCricketStats('b', games)).toMatchObject({ legWinRate: 0, bestRound: 1 })
   expect(getX01Stats('a', games).matches).toBe(0)
