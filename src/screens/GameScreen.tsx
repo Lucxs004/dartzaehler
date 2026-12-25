@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import CricketBoard from '../components/CricketBoard'
 import DartPad from '../components/DartPad'
+import PlayerBoard from '../components/PlayerBoard'
 import Sheet from '../components/Sheet'
 import ThemeButton from '../components/ThemeButton'
 import TurnDisplay from '../components/TurnDisplay'
@@ -156,15 +157,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
         {saveFailed && <p className="error" role="alert">Speichern fehlgeschlagen. Bitte die App neu öffnen.</p>}
 
         {isCricket && <CricketBoard state={state} card={card} />}
-        {!isCricket && state.players.length > 1 && (
-          <ol className="players">
-            {state.players.map((p) => (
-              <li key={p.id} aria-current={p === active || undefined}>
-                {card(p)}
-              </li>
-            ))}
-          </ol>
-        )}
+        {!isCricket && state.players.length > 1 && <PlayerBoard state={state} card={card} />}
 
         <section className="active-player">
           <div className="row">

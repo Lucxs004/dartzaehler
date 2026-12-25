@@ -59,7 +59,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] Dauerhaft gespeichert, Grundlage für Statistik und Turnier
 
 **Spiel-Setup (für X01 und Cricket)**
-- [ ] Spieleranzahl wählen (1–8), Spieler aus Profilen auswählen
+- [ ] Spieleranzahl wählen (1–12), Spieler aus Profilen auswählen
 - [ ] Reihenfolge festlegen **oder per Button „Zufällige Reihenfolge“**
 - [ ] Legs und Sets wählen (z. B. „First to 3 Legs“, „Best of 5 Sets“)
 
@@ -229,7 +229,7 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 | Spieler-Setup | Anzahl wählbar, Reihenfolge manuell oder zufällig per Button |
 | Format | Legs und Sets wählbar |
 | Eingabe | Pro Dart über Segment-Buttons 1–20, Bull, Miss + Double/Triple-Vorwahl; 3 Anzeigefelder je Spieler |
-| Spieleranzahl | 1–8 (X01, Cricket), Turnier bis 16 |
+| Spieleranzahl | 1–12 (X01, Cricket), Turnier bis 16 |
 | Cricket-Sieg | Alle Felder zu **und** mindestens gleich viele Punkte |
 | Spielablauf | Anwurf-Wechsel, Pause/Fortsetzen, Zusammenfassung + Revanche, Live-Average, Wake Lock |
 | Daten | Spielverlauf, Backup Export/Import |

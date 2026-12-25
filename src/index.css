@@ -328,6 +328,45 @@ button:disabled {
   color: var(--text-2);
 }
 
+/* Reihenfolge ändern: Zeile gedrückt halten und ziehen */
+.reorder li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--surface);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.reorder strong {
+  min-width: 1.4em;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.reorder span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reorder.dragging li:not(.held) {
+  transition: transform 0.15s;
+}
+
+.reorder .held {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--green);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
 .list small {
   display: block;
   text-align: left;
@@ -714,6 +753,18 @@ main > .theme {
   gap: 8px;
 }
 
+/* Ab 9 Spielern seitlich scrollen, die nächste Spalte ist angeschnitten zu sehen */
+.players:has(li:nth-child(9)) {
+  --gap: 8px;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - 4 * var(--gap)) / 4.25);
+  gap: var(--gap);
+  margin: -4px;
+  padding: 4px; /* Platz für den Rahmen des aktiven Spielers */
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+
 /* 1 bis 3 Spieler teilen sich die ganze Breite */
 .players:not(:has(li:nth-child(4))) {
   grid-auto-flow: column;
@@ -764,13 +815,22 @@ main > .theme {
 /* Cricket-Tafel */
 
 .cricket {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
+  --target-width: 52px;
+  --min-column: 75px; /* so passen die 3 Darts noch ins Spielerfeld */
+  flex: none;
   border-radius: 10px;
-  overflow: hidden;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
   outline: 2px solid var(--key-border);
   background: var(--surface);
+}
+
+/* Passen nicht alle Spieler hinein, scrollt die Tafel seitlich */
+.cricket table {
+  width: 100%;
+  min-width: calc(var(--target-width) + var(--players) * var(--min-column));
+  table-layout: fixed;
+  border-spacing: 0;
   text-align: center;
 }
 
@@ -785,14 +845,17 @@ main > .theme {
 }
 
 .cricket th {
-  width: 52px;
+  position: sticky; /* bleibt beim seitlichen Scrollen stehen */
+  left: 0;
+  z-index: 1;
+  width: var(--target-width);
   background: var(--fill);
   font-size: 16px;
   font-weight: 600;
 }
 
-.cricket .active {
-  border-inline: 3px solid var(--green);
+.cricket [aria-current] {
+  box-shadow: inset 3px 0 var(--green), inset -3px 0 var(--green); /* nimmt keinen Platz weg */
   background: color-mix(in srgb, var(--green) 18%, transparent);
 }
 
@@ -812,7 +875,7 @@ main > .theme {
 /* Spielerfeld wie bei X01, die Größen richten sich nach der Spaltenbreite */
 .cricket .card {
   container-type: inline-size;
-  padding: 4px 2px;
+  padding: 4px;
 
   @container (width >= 140px) {
     .row,
@@ -1023,6 +1086,7 @@ main > .theme {
   }
 
   .players:has(li:nth-child(4)) {
+    --gap: 4px;
     gap: 4px;
 
     .average {
@@ -1138,8 +1202,16 @@ main > .theme {
     height: calc((100dvh - 320px) / 7);
   }
 
+  .cricket {
+    --target-width: 84px;
+    --min-column: 0px; /* bis 8 Spieler passen alle hinein */
+  }
+
+  .cricket:has(td:nth-of-type(9)) {
+    --min-column: max(75px, (100% - var(--target-width)) / 8.4);
+  }
+
   .cricket th {
-    width: 84px;
     font-size: 32px;
     font-weight: 700;
   }
@@ -1210,6 +1282,22 @@ main > .theme {
   .players:has(li:nth-child(5)) .average {
     padding: 2px 5px;
     font-size: 13px;
+  }
+
+  /* Ab 9 Spielern etwas schmaler, die 3 Darts bleiben in einer Zeile */
+  .players:has(li:nth-child(9)) {
+    li {
+      padding-block: 3px;
+    }
+
+    .turn {
+      gap: 2px;
+    }
+
+    .tile {
+      min-width: 2.3em;
+      padding-inline: 0;
+    }
   }
 }
 
@@ -1305,8 +1393,16 @@ main > .theme {
     line-height: 1;
   }
 
+  .cricket {
+    --target-width: 52px;
+  }
+
+  .cricket,
+  .cricket:has(td:nth-of-type(9)) {
+    --min-column: 82px;
+  }
+
   .cricket th {
-    width: 52px;
     font-size: 16px;
   }
 

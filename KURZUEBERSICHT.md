@@ -40,7 +40,7 @@ Es gibt viele Dart-Apps, aber keine, die alles zusammen kann:
 
 ## Spiel einstellen
 
-- 1 bis 8 Spieler, Reihenfolge selbst festlegen oder **zufällig** per Knopf
+- 1 bis 12 Spieler, Reihenfolge durch Ziehen festlegen oder **zufällig** per Knopf
 - Anzahl **Legs** und **Sets** wählbar
 - Wer das Leg beginnt, wechselt automatisch
 
