@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/x01-stats)
+**Erledigt:** Issue #11: X01-Statistik in `src/logic/stats.ts` mit 7 Tests. Testhilfen liegen in `src/logic/testUtils.ts`.
+**Entscheidungen:** Jede Aufnahme zählt in genau einem Bereich (60–99, 100–139, 140–179, 180). Zeitraum und Turnier filtert
+der Aufrufer über die übergebenen Spiele. Turniersiege folgen mit Issue #17.
+**Offen / Probleme:** –
+**Nächster Schritt:** Issue #12.
+
 ## 2026-12-25 – Lucas (Branch: lucas/ipad-landscape)
 **Erledigt:** Issue #28: Layout für iPad im Querformat. Spielstand links, Eingabefeld rechts, Setup zweispaltig.
 **Entscheidungen:** Hauptgerät ist ein iPad im Querformat (Vorgabe von Lucas, steht jetzt in `CLAUDE.md`). Das Eingabefeld hat
