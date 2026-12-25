@@ -15,6 +15,17 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/tournament)
+**Erledigt:** Issues #16 und #17: K.-o.-Turnier anlegen, durchspielen, Sieger korrigieren, fortsetzen, löschen.
+Turniersiege und Turnierfilter in der Statistik.
+**Entscheidungen:** Turniere gehen nach Lucas' Freigabe des Entwurfs auch mit Cricket (`Tournament.config: GameConfig`).
+`Tournament.status`, `winnerId` und `finishedAt` sind entfallen, der Sieger ergibt sich aus dem Baum.
+Neu in `bracket.ts`: `isPlayable`, `correctWinner`, `hasFollowing`. Baut schon ein Spiel auf einem Ergebnis auf,
+lässt es sich nur über den Baum korrigieren. Beim Löschen eines Turniers bleiben die Spiele im Verlauf.
+Die Spieleinstellungen stehen jetzt in `GameSettings`, gemeinsam für Spiel und Turnier.
+**Offen / Probleme:** Gruppenphase und Spiel um Platz 3 sind als Plan bei Lucas zur Freigabe.
+**Nächster Schritt:** Cricket am Handy und Logo nach Auswahl, danach Entwurf der Gruppenphase.
+
 ## 2026-12-25 – Lucas (Branch: lucas/average-cards)
 **Erledigt:** Der Ø-Average steht jetzt auch am Handy in jedem Spielerfeld, hochkant und quer.
 **Entscheidungen:** Er steht rechts unter den Legs, bei schmalen Karten und dreistelligem Average in eigener Zeile.

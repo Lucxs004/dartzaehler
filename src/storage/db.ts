@@ -37,14 +37,27 @@ export const getMatches = async () => (await db).getAll('matches')
 export const getMatch = async (id: Id) => (await db).get('matches', id)
 export const saveMatch = async (match: Match) => (await db).put('matches', match)
 
-/** Löscht das Match mit allen Darts endgültig. */
+/** Löscht das Match mit allen Darts endgültig, auch aus seinem Turnierbaum. */
 export async function deleteMatch(id: Id) {
-  const tx = (await db).transaction(['matches', 'darts'], 'readwrite')
+  const tx = (await db).transaction(['matches', 'darts', 'tournaments'], 'readwrite')
+  const tournaments = tx.objectStore('tournaments')
+  const tournamentId = (await tx.objectStore('matches').get(id))?.tournamentId
+  const tournament = tournamentId && (await tournaments.get(tournamentId))
+  if (tournament) {
+    void tournaments.put({ ...tournament, rounds: tournament.rounds.map((ids) => ids.map((m) => (m === id ? null : m))) })
+  }
   await Promise.all([tx.objectStore('matches').delete(id), tx.objectStore('darts').delete(dartsOf(id)), tx.done])
 }
 
 export const getTournaments = async () => (await db).getAll('tournaments')
-export const saveTournament = async (tournament: Tournament) => (await db).put('tournaments', tournament)
+export const getTournament = async (id: Id) => (await db).get('tournaments', id)
+export const deleteTournament = async (id: Id) => (await db).delete('tournaments', id)
+
+/** Speichert das Turnier zusammen mit geänderten Matches: entweder alles oder nichts. */
+export async function saveTournament(tournament: Tournament, matches: Match[] = []) {
+  const tx = (await db).transaction(['tournaments', 'matches'], 'readwrite')
+  await Promise.all([tx.objectStore('tournaments').put(tournament), ...matches.map((m) => tx.objectStore('matches').put(m)), tx.done])
+}
 
 /** In Wurfreihenfolge. */
 export const getDarts = async (matchId: Id) => (await db).getAll('darts', dartsOf(matchId))

@@ -86,9 +86,8 @@ export type BracketSlot =
 export interface Tournament {
   id: Id
   name: string
-  status: 'setup' | 'running' | 'finished'
   size: BracketSize
-  config: X01Config
+  config: GameConfig
   format: MatchFormat
   /** Plätze der ersten Runde, Länge = size. Platz 2i spielt gegen Platz 2i + 1. */
   slots: BracketSlot[]
@@ -97,9 +96,7 @@ export interface Tournament {
    * Paarungen späterer Runden ergeben sich aus den Siegern von rounds[r - 1].
    */
   rounds: (Id | null)[][]
-  winnerId: Id | null
   createdAt: Timestamp
-  finishedAt: Timestamp | null
 }
 
 export interface BackupFile {

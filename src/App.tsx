@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { ChartNoAxesColumn, Target, Trophy, Users } from 'lucide-react'
 import type { Id } from './logic/model'
+import BracketScreen from './screens/BracketScreen'
 import GameScreen from './screens/GameScreen'
 import GameSetupScreen from './screens/GameSetupScreen'
 import PlayScreen from './screens/PlayScreen'
 import PlayersScreen from './screens/PlayersScreen'
 import StatsScreen from './screens/StatsScreen'
+import TournamentSetupScreen from './screens/TournamentSetupScreen'
+import TournamentsScreen from './screens/TournamentsScreen'
 
 const TABS = [
   { id: 'play', label: 'Spielen', Icon: Target },
@@ -17,6 +20,7 @@ const TABS = [
 export default function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('play')
   const [setup, setSetup] = useState(false)
+  const [tournament, setTournament] = useState<Id | 'new'>()
   const [matchId, setMatchId] = useState<Id>()
 
   function openMatch(id: Id) {
@@ -42,7 +46,14 @@ export default function App() {
           ) : (
             <PlayScreen onNew={() => setSetup(true)} onOpen={openMatch} />
           ))}
-        {tab === 'tournament' && <EmptyScreen title="Turnier" text="Noch keine Turniere" />}
+        {tab === 'tournament' &&
+          (tournament === 'new' ? (
+            <TournamentSetupScreen onStart={setTournament} onCancel={() => setTournament(undefined)} />
+          ) : tournament ? (
+            <BracketScreen tournamentId={tournament} onOpen={openMatch} onExit={() => setTournament(undefined)} />
+          ) : (
+            <TournamentsScreen onNew={() => setTournament('new')} onOpen={setTournament} />
+          ))}
         {tab === 'players' && <PlayersScreen />}
         {tab === 'stats' && <StatsScreen onOpen={openMatch} />}
       </main>
@@ -54,15 +65,6 @@ export default function App() {
           </button>
         ))}
       </nav>
-    </>
-  )
-}
-
-function EmptyScreen({ title, text }: { title: string; text: string }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      <p className="empty">{text}</p>
     </>
   )
 }

@@ -110,7 +110,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
       Punktestand je Spieler; geschlossene Felder (alle Spieler) ausgegraut
 - [ ] Eingabe pro Dart, gleiche 3er-Anzeige wie bei X01, Undo
 
-**Modus 3 – Turnier (nur X01)**
+**Modus 3 – Turnier (X01 oder Cricket)**
 - [ ] K.-o.-Turnierbaum, **max. 16 Spieler** (4 / 8 / 16 Plätze), Freilose, wenn weniger Spieler als Plätze da sind
 - [ ] Turnier-Einstellungen einmal festlegen (Startpunktzahl, Single/Double-Out, Legs/Sets),
       gelten für alle Matches
@@ -222,7 +222,7 @@ iPhone/iPad anfühlen wie eine Apple-App, nicht wie eine Webseite oder ein KI-Pr
 | X01 Startpunkte | 101–1001 in 100er-Schritten |
 | X01 Out-Regel | Single-Out oder Double-Out wählbar; kein Double-In / Master-Out |
 | Cricket | Nur Standard-Variante (mit Punkten) |
-| Turnier | Nur X01, nur K.-o.-Baum, max. 16 Spieler, keine Gruppenphase |
+| Turnier | X01 oder Cricket, nur K.-o.-Baum, max. 16 Spieler, keine Gruppenphase |
 | Spieler setzen | Antippen + Auswahl, kein Drag & Drop |
 | Spieler-Setup | Anzahl wählbar, Reihenfolge manuell oder zufällig per Button |
 | Format | Legs und Sets wählbar |

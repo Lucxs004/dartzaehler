@@ -10,6 +10,9 @@ export interface Pairing {
   winnerId: Id | null
 }
 
+/** Paarung mit zwei feststehenden Spielern, die noch keinen Sieger hat. */
+export const isPlayable = (p: Pairing) => !p.winnerId && p.players.every((id) => id !== null)
+
 export const emptySlots = (size: BracketSize): BracketSlot[] => Array.from({ length: size }, () => ({ type: 'empty' }))
 
 /** Ein Eintrag je Paarung, von der ersten Runde bis zum Finale. */
@@ -83,4 +86,21 @@ export function resetFollowing(rounds: (Id | null)[][], round: number, index: nu
     }),
   )
   return { rounds: next, removed }
+}
+
+/** Erklärt den anderen Spieler zum Sieger. Abhängige Matches gelten danach als abgebrochen und fallen aus dem Baum. */
+export function correctWinner(tournament: Tournament, matches: Match[], matchId: Id): { tournament: Tournament; changed: Match[] } {
+  const round = tournament.rounds.findIndex((ids) => ids.includes(matchId))
+  const { rounds, removed } = resetFollowing(tournament.rounds, round, tournament.rounds[round].indexOf(matchId))
+  const changed = matches.flatMap((m): Match[] => {
+    if (m.id === matchId) return [{ ...m, winnerId: m.playerIds.find((id) => id !== m.winnerId)!, winnerCorrected: !m.winnerCorrected }]
+    return removed.includes(m.id) ? [{ ...m, status: 'aborted' }] : []
+  })
+  return { tournament: { ...tournament, rounds }, changed }
+}
+
+/** Hängt schon ein späteres Match vom Ergebnis dieses Matches ab? */
+export function hasFollowing({ rounds }: Tournament, matchId: Id): boolean {
+  const round = rounds.findIndex((ids) => ids.includes(matchId))
+  return round >= 0 && resetFollowing(rounds, round, rounds[round].indexOf(matchId)).removed.length > 0
 }
