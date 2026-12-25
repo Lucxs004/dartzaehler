@@ -20,6 +20,8 @@ export function setup(playerIds: string[], options: { startScore?: number; outRu
   }
 }
 
+export const setupCricket = (playerIds: string[], legs = 1): Match => ({ ...setup(playerIds, { legs }), config: { mode: 'cricket' } })
+
 /** "T20 1 D8 0" -> Darts, 0 = Miss */
 export const parse = (text: string): Dart[] =>
   text.split(' ').map((t) => {
