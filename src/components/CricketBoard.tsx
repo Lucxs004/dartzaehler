@@ -3,7 +3,6 @@ import { CircleX, Slash, X } from 'lucide-react'
 import { CRICKET_TARGETS } from '../logic/cricket'
 import type { MatchState, PlayerState } from '../logic/match'
 import type { Id } from '../logic/model'
-import TurnDisplay from './TurnDisplay'
 
 function Mark({ count }: { count: number }) {
   if (count === 1) return <Slash aria-label="1 Mark" />
@@ -19,19 +18,20 @@ interface Props {
 }
 
 export default function CricketBoard({ state: { players, active }, names, score }: Props) {
-  /** Eine Zeile mit den Zielfeldern in der Mitte, die Spieler links und rechts davon. */
-  const row = (middle: string, cell: (p: PlayerState) => ReactNode) => {
-    const cells = players.map((p, i) => (
-      <td key={p.id} className={i === active ? 'active' : ''}>
-        {cell(p)}
-      </td>
-    ))
-    cells.splice(Math.ceil(players.length / 2), 0, <th key="target">{middle}</th>)
-    return cells
-  }
+  /** Eine Zeile: links das Zielfeld, danach die Spieler in Wurfreihenfolge. */
+  const row = (target: string, cell: (p: PlayerState) => ReactNode) => (
+    <>
+      <th>{target}</th>
+      {players.map((p, i) => (
+        <td key={p.id} className={i === active ? 'active' : ''}>
+          {cell(p)}
+        </td>
+      ))}
+    </>
+  )
 
   return (
-    <table className={players.length > 4 ? 'cricket many' : 'cricket'}>
+    <table className="cricket">
       <tbody>
         <tr>
           {row('', (p) => (
@@ -47,7 +47,7 @@ export default function CricketBoard({ state: { players, active }, names, score 
             {row(t === 25 ? 'Bull' : String(t), (p) => <Mark count={p.cricket.marks[t]} />)}
           </tr>
         ))}
-        <tr>{row('Marks', (p) => <TurnDisplay player={p} />)}</tr>
+        <tr className="marks">{row('Marks', (p) => p.turn.length > 0 && p.turnSum)}</tr>
       </tbody>
     </table>
   )
