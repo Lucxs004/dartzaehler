@@ -15,6 +15,13 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/player-profiles)
+**Erledigt:** Issue #4: Spieler anlegen, umbenennen und löschen. Bottom Sheet in `src/components/Sheet.tsx`.
+**Entscheidungen:** IDs kommen aus `newId()` in `src/storage/db.ts`, weil `crypto.randomUUID()` ohne HTTPS fehlt
+(WLAN-Test am Handy). Rückfragen nutzen dasselbe Sheet, kein eigener Baustein.
+**Offen / Probleme:** Installation und Offline-Start auf echten Geräten prüfen (Issue #3).
+**Nächster Schritt:** Meilenstein 2, Issues #5, #6 und #8.
+
 ## 2026-12-25 – Lucas (Branch: lucas/design)
 **Erledigt:** Issue #2: iOS-Farben mit Hell/Dunkel, Tab-Leiste, Platzhalter-Spiel im neuen Stil. Geprüft im Browser in
 375 × 812 (hell) und 1180 × 820 (dunkel).
