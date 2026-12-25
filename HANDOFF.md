@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/ci-pages)
+**Erledigt:** Issue #3: GitHub Actions prüft jeden PR (Test, Lint, Build) und veröffentlicht `main` auf GitHub Pages.
+**Entscheidungen:** Die App liegt überall unter `/dartzaehler/`, auch lokal. `npm audit fix` hat `cross-spawn` aktualisiert.
+**Offen / Probleme:** 4 mittlere Meldungen von `npm audit` bleiben (`glob`/`minimatch` über `vite-plugin-pwa`, nur
+Entwicklungspakete). Die Behebung würde `vite-plugin-pwa` auf 1.1.0 zurückstufen. Installation und Offline-Start auf
+echten Geräten sind noch nicht geprüft.
+**Nächster Schritt:** Issues #1 und #2.
+
 ## 2026-12-25 – Lucas (Branch: lucas/datenmodell-ablaufplan)
 **Erledigt:** Git-Repo angelegt. Abschnitt 8 der `PROJEKTUEBERSICHT.md` abgearbeitet: Datenmodell final in
 `src/logic/model.ts`, Reihenfolge und Meilensteine in `ABLAUFPLAN.md`, 19 GitHub-Issues angelegt.
