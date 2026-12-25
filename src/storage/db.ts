@@ -37,6 +37,12 @@ export const getMatches = async () => (await db).getAll('matches')
 export const getMatch = async (id: Id) => (await db).get('matches', id)
 export const saveMatch = async (match: Match) => (await db).put('matches', match)
 
+/** Löscht das Match mit allen Darts endgültig. */
+export async function deleteMatch(id: Id) {
+  const tx = (await db).transaction(['matches', 'darts'], 'readwrite')
+  await Promise.all([tx.objectStore('matches').delete(id), tx.objectStore('darts').delete(dartsOf(id)), tx.done])
+}
+
 export const getTournaments = async () => (await db).getAll('tournaments')
 export const saveTournament = async (tournament: Tournament) => (await db).put('tournaments', tournament)
 

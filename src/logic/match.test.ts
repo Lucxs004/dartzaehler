@@ -30,8 +30,8 @@ describe('getMatchState', () => {
   })
 
   it('beachtet Single-Out', () => {
-    expect(getMatchState(setup(['a'], { outRule: 'single' }), parse('T20 20 1 20')).winnerId).toBe('a')
-    expect(getMatchState(setup(['a']), parse('T20 20 1 20')).winnerId).toBeNull()
+    expect(getMatchState(setup(['a'], { outRule: 'single' }), parse('T20 20 1 20')).places[0]).toBe('a')
+    expect(getMatchState(setup(['a']), parse('T20 20 1 20')).over).toBe(false)
   })
 
   it('wechselt den Anwurf pro Leg reihum, auch mit 3 Spielern', () => {
@@ -46,10 +46,10 @@ describe('getMatchState', () => {
     // Leg 2 und 4 beginnt b und trifft nichts.
     const set1 = `${WIN} ${MISS} ${WIN}`
     let s = getMatchState(match, parse(set1))
-    expect(s).toMatchObject({ setNo: 2, legNo: 1, active: 0, winnerId: null })
+    expect(s).toMatchObject({ setNo: 2, legNo: 1, active: 0, over: false })
     expect(s.players[0]).toMatchObject({ sets: 1, legs: 0, rest: 101 })
     s = getMatchState(match, parse(`${set1} ${set1}`))
-    expect(s.winnerId).toBe('a')
+    expect(s.places[0]).toBe('a')
     expect(s.players[0].sets).toBe(2)
     expect(() => getMatchState(match, parse(`${set1} ${set1} 1`))).toThrow()
   })
@@ -57,6 +57,33 @@ describe('getMatchState', () => {
   it('kommt mit 8 Spielern zurecht', () => {
     const match = setup([...'abcdefgh'])
     expect(getMatchState(match, parse(Array(8).fill(MISS).join(' '))).active).toBe(0)
+  })
+})
+
+describe('Spiel um die Plätze', () => {
+  const match = { ...setup(['a', 'b', 'c']), playOn: true }
+
+  it('überspringt den Sieger, die übrigen behalten ihren Rest', () => {
+    const s = getMatchState(match, parse(`20 0 0 T20 0 0 0 0 0 1 D20 D20 20 1 0`))
+    // a hat 101 beendet, b steht nach 20 1 0 auf 20
+    expect(s).toMatchObject({ places: ['a'], over: false, active: 2, legNo: 1 })
+    expect(s.players.map((p) => p.rest)).toEqual([0, 20, 101])
+  })
+
+  it('endet, wenn nur noch einer übrig ist, und zählt das Leg nur für den Sieger', () => {
+    const s = getMatchState(match, parse(`${WIN} ${MISS} ${WIN}`))
+    expect(s).toMatchObject({ places: ['a', 'c'], over: true, legWinners: ['a'] })
+  })
+
+  it('endet ohne Weiterspielen beim ersten Sieger', () => {
+    expect(getMatchState({ ...match, playOn: false }, parse(WIN))).toMatchObject({ places: ['a'], over: true })
+  })
+
+  it('spielt bei mehreren Legs mit dem alten Legstand weiter', () => {
+    const legs = { ...setup(['a', 'b', 'c'], { legs: 2 }), playOn: true }
+    // a, b, a gewinnen je ein Leg; Leg 3 beginnt c. b beendet es danach und hat 2 Legs.
+    const text = [WIN, WIN, MISS, WIN, WIN].join(' ')
+    expect(getMatchState(legs, parse(text))).toMatchObject({ places: ['a', 'b'], over: true, legWinners: ['a', 'b', 'a'] })
   })
 })
 

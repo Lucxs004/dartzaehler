@@ -21,10 +21,10 @@ export default function DartPad({ onDart, onUndo }: { onDart: (dart: Dart) => vo
           {n}
         </button>
       ))}
-      <button onClick={() => hit(25)} disabled={multiplier === 3}>
+      <button className="bull" onClick={() => hit(25)} disabled={multiplier === 3}>
         Bull
       </button>
-      <button onClick={() => hit(0)}>Miss</button>
+      <button className="miss" onClick={() => hit(0)}>Miss</button>
       <button className="double" aria-pressed={multiplier === 2} onClick={() => toggle(2)}>
         Double
       </button>

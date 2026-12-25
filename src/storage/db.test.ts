@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 import type { DartRecord, Player } from '../logic/model'
-import { addDart, getDarts, getPlayers, removeLastDart, savePlayer } from './db'
+import { setup } from '../logic/testUtils'
+import { addDart, deleteMatch, getDarts, getMatch, getPlayers, removeLastDart, saveMatch, savePlayer } from './db'
 
 const dart = (matchId: string, seq: number): DartRecord => ({
   matchId,
@@ -46,4 +47,14 @@ it('Undo entfernt nur den letzten Dart des Matches', async () => {
 
 it('Undo ohne Darts ändert nichts', async () => {
   expect(await removeLastDart('leer')).toBeUndefined()
+})
+
+it('löscht ein Match nur mit seinen eigenen Darts', async () => {
+  await saveMatch({ ...setup(['p1']), id: 'del' })
+  await addDart(dart('del', 0))
+  await addDart(dart('keep', 0))
+  await deleteMatch('del')
+  expect(await getMatch('del')).toBeUndefined()
+  expect(await getDarts('del')).toEqual([])
+  expect(await getDarts('keep')).toHaveLength(1)
 })

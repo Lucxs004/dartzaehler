@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import Segmented from '../components/Segmented'
+import Sheet from '../components/Sheet'
 import type { GameConfig, Id, Match, OutRule, Player } from '../logic/model'
 import { shuffle } from '../logic/shuffle'
 import { getPlayers, newId, saveMatch } from '../storage/db'
 
 const START_SCORES = Array.from({ length: 10 }, (_, i) => 101 + i * 100)
 const TO_WIN = Array.from({ length: 10 }, (_, i) => i + 1)
-const MAX_PLAYERS = 8
+const PLAYER_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
+  const [playerCount, setPlayerCount] = useState(2)
+  const [choosing, setChoosing] = useState(false)
   const [selected, setSelected] = useState<Id[]>([]) // in Wurfreihenfolge
   const [mode, setMode] = useState<GameConfig['mode']>('x01')
   const [startScore, setStartScore] = useState(501)
@@ -24,8 +28,19 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
     )
   }, [])
 
-  const toggle = (id: Id) =>
-    setSelected(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
+  const name = (id: Id) => players?.find((p) => p.id === id)?.name
+
+  function changeCount(count: number) {
+    setPlayerCount(count)
+    setSelected(selected.slice(0, count))
+    setChoosing(selected.length < count)
+  }
+
+  function toggle(id: Id) {
+    const next = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]
+    setSelected(next)
+    if (next.length === playerCount) setChoosing(false)
+  }
 
   async function start() {
     const match: Match = {
@@ -69,20 +84,28 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
 
       <div className="columns">
         <section>
-          <h2 className="list-title">Spieler in Wurfreihenfolge antippen</h2>
           <ul className="list">
-            {players?.map((p) => {
-              const position = selected.indexOf(p.id) + 1
-              return (
-                <li key={p.id}>
-                  <button aria-pressed={position > 0} disabled={!position && selected.length === MAX_PLAYERS} onClick={() => toggle(p.id)}>
-                    <span>{p.name}</span>
-                    {position > 0 && <strong className="accent">{position}</strong>}
-                  </button>
-                </li>
-              )
-            })}
-            {players?.length === 0 && <li className="hint">Lege zuerst im Tab „Spieler“ jemanden an.</li>}
+            <li>
+              <label>
+                Spieleranzahl
+                <select value={playerCount} onChange={(e) => changeCount(Number(e.target.value))}>
+                  {PLAYER_COUNTS.map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </li>
+            {selected.map((id, i) => (
+              <li key={id} className="hint">
+                {i + 1}. {name(id)}
+              </li>
+            ))}
+            <li>
+              <button className="accent" onClick={() => setChoosing(true)}>
+                <span>{selected.length ? 'Auswahl ändern' : 'Spieler auswählen'}</span>
+                <ChevronRight aria-hidden />
+              </button>
+            </li>
             {selected.length > 1 && (
               <li>
                 <button className="accent" onClick={() => setSelected(shuffle(selected))}>
@@ -125,11 +148,30 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
             {toWinSelect('Sets', sets, setSets)}
           </ul>
 
-          <button className="primary wide" disabled={selected.length === 0} onClick={start}>
+          <button className="primary wide" disabled={selected.length !== playerCount} onClick={start}>
             Spiel starten
           </button>
         </section>
       </div>
+
+      {choosing && (
+        <Sheet title={`${selected.length} von ${playerCount} Spielern, in Wurfreihenfolge antippen`} closeLabel="Schließen" onClose={() => setChoosing(false)}>
+          <ul className="list">
+            {players?.map((p) => {
+              const position = selected.indexOf(p.id) + 1
+              return (
+                <li key={p.id}>
+                  <button aria-pressed={position > 0} disabled={!position && selected.length === playerCount} onClick={() => toggle(p.id)}>
+                    <span>{p.name}</span>
+                    {position > 0 && <strong className="accent">{position}</strong>}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {players && players.length < playerCount && <p>Weitere Spieler legst du im Tab „Spieler“ an.</p>}
+        </Sheet>
+      )}
     </>
   )
 }

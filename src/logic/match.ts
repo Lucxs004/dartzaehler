@@ -27,7 +27,12 @@ export interface MatchState {
   legNo: number
   /** true, wenn der nächste Dart eine neue Aufnahme beginnt. */
   newTurn: boolean
-  winnerId: Id | null
+  /** Spieler in der Reihenfolge, in der sie das Match beendet haben. */
+  places: Id[]
+  /** true, wenn nichts mehr zu werfen ist. */
+  over: boolean
+  /** Sieger je Leg. Wer beim Spiel um die Plätze später fertig wird, zählt nicht. */
+  legWinners: Id[]
 }
 
 /** Durchschnitt pro 3 Darts, z. B. "60,4". Bei Cricket sind das die Marks pro Runde. */
@@ -44,12 +49,14 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
   const players = match.playerIds.map(
     (id): PlayerState => ({ id, rest: startScore, cricket: newCricketState(), legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, highestTurn: 0 }),
   )
-  const state: MatchState = { players, active: 0, setNo: 1, legNo: 1, newTurn: true, winnerId: null }
-  let legsPlayed = 0
+  const state: MatchState = { players, active: 0, setNo: 1, legNo: 1, newTurn: true, places: [], over: false, legWinners: [] }
+  const placesNeeded = match.playOn ? count - 1 : 1
+  const isPlaced = (p: PlayerState) => state.places.includes(p.id)
+  let legContinues = false // Sieger ist raus, die übrigen spielen das Leg zu Ende
   let turnStart = startScore
 
   for (const dart of darts) {
-    if (state.winnerId) throw new Error('Match ist schon beendet')
+    if (state.over) throw new Error('Match ist schon beendet')
     const p = players[state.active]
     if (state.newTurn) {
       p.turn = []
@@ -67,7 +74,7 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
       p.bust = result.bust
       p.turnSum = result.bust ? 0 : sum(p.turn)
     } else {
-      const opponents = players.filter((q) => q !== p).map((q) => q.cricket)
+      const opponents = players.filter((q) => q !== p && !isPlaced(q)).map((q) => q.cricket)
       p.turnSum += applyCricketDart(p.cricket, opponents, dart)
       won = hasWonCricket(p.cricket, opponents)
     }
@@ -78,29 +85,35 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
     p.highestTurn = Math.max(p.highestTurn, p.turnSum)
 
     if (won) {
+      if (!legContinues) state.legWinners.push(p.id)
       p.legs++
-      legsPlayed++
-      state.legNo++
-      if (p.legs === match.format.legsToWinSet) {
-        p.sets++
-        if (p.sets === match.format.setsToWinMatch) {
-          state.winnerId = p.id
-          state.legNo--
-          continue
+      const setWon = p.legs === match.format.legsToWinSet
+      if (setWon) p.sets++
+      legContinues = p.sets === match.format.setsToWinMatch
+      if (legContinues) {
+        state.places.push(p.id)
+        state.over = state.places.length >= placesNeeded
+        if (state.over) continue
+        state.active++
+      } else {
+        state.legNo++
+        if (setWon) {
+          for (const q of players) q.legs = 0
+          state.setNo++
+          state.legNo = 1
         }
-        for (const q of players) q.legs = 0
-        state.setNo++
-        state.legNo = 1
+        for (const q of players.filter((q) => !isPlaced(q))) {
+          q.rest = startScore
+          q.cricket = newCricketState()
+          q.turnNo = 0
+        }
+        state.active = state.legWinners.length
       }
-      for (const q of players) {
-        q.rest = startScore
-        q.cricket = newCricketState()
-        q.turnNo = 0
-      }
-      state.active = legsPlayed % count
     } else {
-      state.active = (state.active + 1) % count
+      state.active++
     }
+    state.active %= count
+    while (isPlaced(players[state.active])) state.active = (state.active + 1) % count
 
     if (count > 1) Object.assign(players[state.active], { turn: [], turnSum: 0, bust: false })
   }

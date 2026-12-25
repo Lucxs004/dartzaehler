@@ -33,18 +33,18 @@ it('alle Felder zu reicht nur mit mindestens gleich vielen Punkten', () => {
   // b holt vorher 20 Punkte, a schließt alles und muss noch punkten.
   const behind = `${MISS} T20 20 0 ${closeAll[0]} ${MISS} ${closeAll[1]} ${MISS} 25 D25`
   const s = state(['a', 'b'], behind)
-  expect(s.winnerId).toBeNull()
-  expect(state(['a', 'b'], `${behind} 25`).winnerId).toBe('a') // 25 gegen 20
+  expect(s.over).toBe(false)
+  expect(state(['a', 'b'], `${behind} 25`).places[0]).toBe('a') // 25 gegen 20
   // Gleichstand genügt
-  expect(state(['a', 'b'], `${closeAll[0]} ${MISS} ${closeAll[1]} ${MISS} 25 D25`).winnerId).toBe('a')
+  expect(state(['a', 'b'], `${closeAll[0]} ${MISS} ${closeAll[1]} ${MISS} 25 D25`).places[0]).toBe('a')
 })
 
 it('läuft allein und beginnt jedes Leg mit leerer Tafel', () => {
   const match = setupCricket(['a'], 2)
   const leg = 'T20 T19 T18 T17 T16 T15 25 D25'
   const s = getMatchState(match, parse(leg))
-  expect(s).toMatchObject({ winnerId: null, legNo: 2, newTurn: true })
+  expect(s).toMatchObject({ over: false, legNo: 2, newTurn: true })
   expect(s.players[0].cricket).toMatchObject({ score: 0, marks: { 20: 0 } })
-  expect(getMatchState(match, parse(`${leg} ${leg}`)).winnerId).toBe('a')
+  expect(getMatchState(match, parse(`${leg} ${leg}`)).places[0]).toBe('a')
   expect(play(match, '20')[0].restBefore).toBeNull()
 })

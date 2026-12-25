@@ -50,6 +50,8 @@ export interface Match {
   winnerId: Id | null
   /** true, wenn der Sieger im Turnier nachträglich von Hand geändert wurde. */
   winnerCorrected: boolean
+  /** Nach dem Sieg spielen die übrigen um die weiteren Plätze. winnerId bleibt der erste Sieger. */
+  playOn?: boolean
   tournamentId: Id | null
   createdAt: Timestamp
   finishedAt: Timestamp | null

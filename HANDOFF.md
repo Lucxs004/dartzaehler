@@ -15,6 +15,16 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/ipad-feedback)
+**Erledigt:** Rückmeldung vom iPad: Spieleranzahl zuerst wählen, um die weiteren Plätze weiterspielen,
+Spiele verwerfen, Bull gold, Miss schwarz.
+**Entscheidungen:** `MatchState.winnerId` ist ersetzt durch `places` (Reihenfolge der Fertigen), `over` und `legWinners`.
+Neues optionales Feld `Match.playOn`. `Match.winnerId` bleibt der erste Sieger, nur er bekommt Match- und Leg-Sieg in der Statistik.
+Würfe beim Spiel um die Plätze zählen für Average und Checkout-Quote.
+Verwerfen löscht Match und Darts endgültig (`deleteMatch`), auch über „Beenden“ im laufenden Spiel statt bisher Status `aborted`.
+**Offen / Probleme:** Das neue Layout des Spielbildschirms wird erst als Entwurf mit Lucas abgestimmt.
+**Nächster Schritt:** Layout nach Freigabe umsetzen, danach Issue #16.
+
 ## 2026-12-25 – Lucas (Branch: lucas/bracket-logic)
 **Erledigt:** Issue #15: Turnierbaum in `src/logic/bracket.ts` (Freilose, zufälliges Auffüllen, Weiterrücken, Korrektur).
 **Entscheidungen:** Der Baum wird aus Plätzen und Match-Ergebnissen berechnet, Sieger werden nicht doppelt gespeichert.
