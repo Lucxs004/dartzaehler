@@ -15,6 +15,12 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/logo)
+**Erledigt:** Neues Logo mit goldenem Dartpfeil für Home-Bildschirm und Browser-Tab.
+**Entscheidungen:** Von Lucas als Variante B gewählt. Quelle ist `public/favicon.svg`, die PNGs sind daraus erzeugt.
+**Offen / Probleme:** iOS übernimmt das Logo in der Regel erst nach Löschen und erneutem Hinzufügen der App. Vorher Daten sichern.
+**Nächster Schritt:** iPad-Cricket und Gruppenphase nach Rückmeldung.
+
 ## 2026-12-25 – Lucas (Branch: lucas/cricket-pad)
 **Erledigt:** Cricket am Handy: nur noch Tasten für 20 bis 15, Bull und Miss, dazu eine höhere Tafel mit
 kleineren Zahlen und durchgehenden Zeilenlinien.
