@@ -17,6 +17,8 @@ export interface PlayerState {
   bust: boolean
   points: number // Summe aller abgeschlossenen Aufnahmen im Match, bei Cricket Marks
   darts: number
+  legPoints: number // wie points, nur im laufenden Leg
+  legDarts: number
   highestTurn: number
 }
 
@@ -36,7 +38,7 @@ export interface MatchState {
 }
 
 /** Durchschnitt pro 3 Darts, z. B. "60,43". Bei Cricket sind das die Marks pro Runde. */
-export const formatAverage = ({ points, darts }: PlayerState) =>
+export const formatAverage = ({ points, darts }: Pick<PlayerState, 'points' | 'darts'>) =>
   darts ? ((points / darts) * 3).toFixed(2).replace('.', ',') : '–'
 
 const sum = (darts: Dart[]) => darts.reduce((total, d) => total + dartValue(d), 0)
@@ -47,7 +49,7 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
   const count = match.playerIds.length
 
   const players = match.playerIds.map(
-    (id): PlayerState => ({ id, rest: startScore, cricket: newCricketState(), legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, highestTurn: 0 }),
+    (id): PlayerState => ({ id, rest: startScore, cricket: newCricketState(), legs: 0, sets: 0, turnNo: 0, turn: [], turnSum: 0, bust: false, points: 0, darts: 0, legPoints: 0, legDarts: 0, highestTurn: 0 }),
   )
   const state: MatchState = { players, active: 0, setNo: 1, legNo: 1, newTurn: true, places: [], over: false, legWinners: [] }
   const placesNeeded = match.playOn ? count - 1 : 1
@@ -82,6 +84,8 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
     if (!state.newTurn) continue
     p.points += p.turnSum
     p.darts += p.turn.length
+    p.legPoints += p.turnSum
+    p.legDarts += p.turn.length
     p.highestTurn = Math.max(p.highestTurn, p.turnSum)
 
     if (won) {
@@ -106,6 +110,8 @@ export function getMatchState(match: Match, darts: Dart[]): MatchState {
           q.rest = startScore
           q.cricket = newCricketState()
           q.turnNo = 0
+          q.legPoints = 0
+          q.legDarts = 0
         }
         state.active = state.legWinners.length
       }

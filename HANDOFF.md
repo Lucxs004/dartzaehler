@@ -15,6 +15,27 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: claude/project-thread-q0g1ox)
+**Erledigt:** Nach dem Spiel (und beim Öffnen aus dem Verlauf) steht unter den Knöpfen die Statistik dieses Spiels, eine
+Spalte je Spieler. Der Tab „Statistik“ zeigt wieder den zuletzt gewählten Spieler, auch nach einem Neustart der App.
+**Entscheidungen:** Beschriftung und Format der Werte stehen für beide Stellen in `src/statsRows.ts`. Für ein einzelnes
+Spiel entfallen „Matches“ und „Höchster Average in einem Spiel“. Die Auswahl steht in `localStorage` (`statsPlayer`), nicht
+in der Sicherung. Die 180-Animation ist verschoben, die ersten Entwürfe haben Lucas nicht gefallen.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
+## 2026-12-25 – Lucas (Branch: claude/project-thread-q0g1ox)
+**Erledigt:** Summe der Aufnahme steht unter den 3 Darts, die Kacheln haben feste Breite und bewegen sich beim Eintragen
+nicht mehr. „Leg Ø“ klein über dem Namen, der bisherige Ø (ganzes Match) bleibt. Anzahl der Darts zählt je Leg.
+Neues Spiel: „Neuen Spieler hinzufügen“ legt einen Spieler an und wählt ihn gleich aus. Der blaue, halb abgeschnittene
+Rahmen nach dem Antippen (Fokusmarkierung des Browsers) ist weg.
+**Entscheidungen:** Handy quer: Summe beim aktuellen Spieler und bei X01 (außer mit 3 Spielern) rechts neben den Darts,
+für eine eigene Zeile fehlt die Höhe. Dort ab 5 Spielern bei X01 kein „Leg Ø“ in den kleinen Feldern. `PlayerState` hat zusätzlich `legPoints` und
+`legDarts`, `formatAverage` nimmt jedes Objekt mit `points` und `darts`. Die Namenseingabe steckt in `PlayerForm`,
+`newPlayer` in `db.ts`. Keine Änderung an gespeicherten Daten.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, den Rahmen bitte auf dem iPad testen.
+**Nächster Schritt:** 180-Animation einbauen, sobald Lucas einen Entwurf gewählt hat.
+
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-3nl5ft)
 **Erledigt:** Gruppenphase mit bis zu 12 Spielern: eine Gruppe mit 3 bis 6 oder zwei Gruppen mit je 3 bis 6 Spielern.
 Gruppen auslosen oder Spieler durch Ziehen zuteilen (`ReorderList`).

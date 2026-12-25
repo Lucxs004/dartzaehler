@@ -105,9 +105,12 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   /** Inhalt eines Spielerfelds, gleich für X01 und Cricket. */
   const card = (p: PlayerState) => (
     <>
-      <div className="row">
-        <span className="name">{names.get(p.id)}</span>
-        <small>{score(p)}</small>
+      <div>
+        <LegAverage player={p} />
+        <div className="row">
+          <span className="name">{names.get(p.id)}</span>
+          <small>{score(p)}</small>
+        </div>
       </div>
       <div className="row">
         <span className="rest">{isCricket ? p.cricket.score : p.rest}</span>
@@ -121,7 +124,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     const canPlayOn = state.places.length < state.players.length - 1
     return (
       <MatchSummary
-        cricket={isCricket}
+        game={{ match, darts }}
         state={state}
         winnerId={match.winnerId!}
         corrected={match.winnerCorrected}
@@ -160,13 +163,16 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
         {!isCricket && state.players.length > 1 && <PlayerBoard state={state} card={card} />}
 
         <section className="active-player">
-          <div className="row">
-            <span className="name">{names.get(active.id)}</span>
-            <small>
-              {active.darts + (state.newTurn ? 0 : active.turn.length)} Darts
-              {!isCricket && state.players.length === 1 && ` · ${score(active)}`}
-            </small>
-            <Average player={active} unit={isCricket ? ' Marks' : ''} />
+          <div>
+            <LegAverage player={active} />
+            <div className="row">
+              <span className="name">{names.get(active.id)}</span>
+              <small>
+                {active.legDarts + (state.newTurn ? 0 : active.turn.length)} Darts
+                {!isCricket && state.players.length === 1 && ` · ${score(active)}`}
+              </small>
+              <Average player={active} unit={isCricket ? ' Marks' : ''} />
+            </div>
           </div>
           {!isCricket && (
             <div className="row">
@@ -206,6 +212,10 @@ const Average = ({ player, unit = '' }: { player: PlayerState; unit?: string }) 
     Ø {formatAverage(player)}
     {unit}
   </span>
+)
+
+const LegAverage = ({ player }: { player: PlayerState }) => (
+  <small className="leg-average">Leg Ø {formatAverage({ points: player.legPoints, darts: player.legDarts })}</small>
 )
 
 /** Hält den Bildschirm an. Der Browser gibt die Sperre beim Verlassen der App frei, daher neu anfordern. */

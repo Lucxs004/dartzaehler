@@ -54,6 +54,15 @@ describe('getMatchState', () => {
     expect(() => getMatchState(match, parse(`${set1} ${set1} 1`))).toThrow()
   })
 
+  it('zählt Darts und Punkte je Leg neu, das Match läuft weiter', () => {
+    const match = setup(['a', 'b'], { legs: 2 })
+    let s = getMatchState(match, parse(`20 20 20 ${MISS}`))
+    expect(s.players[0]).toMatchObject({ legPoints: 60, legDarts: 3 })
+    s = getMatchState(match, parse(`${WIN} ${MISS} 20 20 20`))
+    expect(s.players[0]).toMatchObject({ points: 161, darts: 6, legPoints: 60, legDarts: 3 })
+    expect(s.players[1]).toMatchObject({ darts: 3, legPoints: 0, legDarts: 3 })
+  })
+
   it('kommt mit 8 Spielern zurecht', () => {
     const match = setup([...'abcdefgh'])
     expect(getMatchState(match, parse(Array(8).fill(MISS).join(' '))).active).toBe(0)

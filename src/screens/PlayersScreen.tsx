@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronRight, Plus } from 'lucide-react'
 import BackupSection from '../components/BackupSection'
+import PlayerForm from '../components/PlayerForm'
 import Sheet from '../components/Sheet'
 import type { Player } from '../logic/model'
-import { getPlayers, newId, savePlayer } from '../storage/db'
+import { getPlayers, newPlayer, savePlayer } from '../storage/db'
 
 export default function PlayersScreen() {
   const [allPlayers, setAllPlayers] = useState<Player[]>([])
@@ -63,17 +64,7 @@ interface PlayerSheetProps {
 }
 
 function PlayerSheet({ player, others, onSave, onClose }: PlayerSheetProps) {
-  const [name, setName] = useState(player?.name ?? '')
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const trimmed = name.trim()
-  const taken = others.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())
-
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!trimmed || taken) return
-    const base: Player = player ?? { id: newId(), name: '', type: 'human', createdAt: Date.now(), deletedAt: null }
-    onSave({ ...base, name: trimmed })
-  }
 
   if (player && confirmDelete) {
     return (
@@ -88,15 +79,7 @@ function PlayerSheet({ player, others, onSave, onClose }: PlayerSheetProps) {
 
   return (
     <Sheet title={player ? 'Spieler bearbeiten' : 'Neuer Spieler'} onClose={onClose}>
-      <form onSubmit={submit}>
-        <input aria-label="Name" placeholder="Name" maxLength={20} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        <p className="error" role="alert">
-          {taken && 'Diesen Namen gibt es schon.'}
-        </p>
-        <button className="primary" disabled={!trimmed || taken}>
-          Sichern
-        </button>
-      </form>
+      <PlayerForm name={player?.name} others={others} onSave={(name) => onSave(player ? { ...player, name } : newPlayer(name))} />
       {player && (
         <button className="danger" onClick={() => setConfirmDelete(true)}>
           Spieler löschen
