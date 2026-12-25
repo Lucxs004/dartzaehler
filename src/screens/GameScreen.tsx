@@ -112,44 +112,62 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
 
   return (
     <div className="game">
-      <header>
-        <button className="back" onClick={pause}>
-          Pause
-        </button>
-        <span>
-          {showSets && `Set ${state.setNo} · `}Leg {state.legNo}
-        </span>
-        <button className="back danger" onClick={() => setConfirmEnd(true)}>
-          Beenden
-        </button>
-      </header>
-      {saveFailed && <p className="error" role="alert">Speichern fehlgeschlagen. Bitte die App neu öffnen.</p>}
+      <div className="scoreboard">
+        <header>
+          <button className="back" onClick={pause}>
+            Pause
+          </button>
+          <span>
+            {showSets && `Set ${state.setNo} · `}Leg {state.legNo}
+          </span>
+          <button className="back danger" onClick={() => setConfirmEnd(true)}>
+            Beenden
+          </button>
+        </header>
+        {saveFailed && <p className="error" role="alert">Speichern fehlgeschlagen. Bitte die App neu öffnen.</p>}
 
-      {isCricket && <CricketBoard state={state} names={names} score={score} />}
-      {!isCricket && state.players.length > 1 && (
-        <ol className="players">
-          {state.players.map((p) => (
-            <li key={p.id} aria-current={p === active || undefined}>
-              <span className="name">{names.get(p.id)}</span>
-              <span className="rest">{p.rest}</span>
-              <TurnDisplay player={p} />
-              <small>{score(p)}</small>
-            </li>
-          ))}
-        </ol>
-      )}
+        {isCricket && <CricketBoard state={state} names={names} score={score} />}
+        {!isCricket && state.players.length > 1 && (
+          <ol className="players">
+            {state.players.map((p) => (
+              <li key={p.id} aria-current={p === active || undefined}>
+                <div className="row">
+                  <span className="name">{names.get(p.id)}</span>
+                  <small>{score(p)}</small>
+                </div>
+                <div className="row">
+                  <span className="rest">{p.rest}</span>
+                  <Average player={p} />
+                </div>
+                <TurnDisplay player={p} />
+              </li>
+            ))}
+          </ol>
+        )}
 
-      <section className="active-player">
-        <div className="name">{names.get(active.id)}</div>
-        {!isCricket && <div className="score-value">{active.rest}</div>}
-        <TurnDisplay player={active} />
-        {!isCricket && <div className="checkout">{checkout && checkout.map(dartLabel).join('  ')}</div>}
-        <small>
-          {isCricket ? 'Marks pro Runde' : 'Average'} {formatAverage(active)} ·{' '}
-          {active.darts + (state.newTurn ? 0 : active.turn.length)} Darts
-          {!isCricket && state.players.length === 1 && ` · ${score(active)}`}
-        </small>
-      </section>
+        <section className="active-player">
+          <div className="row">
+            <span className="name">{names.get(active.id)}</span>
+            <small>
+              {active.darts + (state.newTurn ? 0 : active.turn.length)} Darts
+              {!isCricket && state.players.length === 1 && ` · ${score(active)}`}
+            </small>
+            <Average player={active} unit={isCricket ? ' Marks' : ''} />
+          </div>
+          {!isCricket && (
+            <div className="row">
+              <span className="score-value">{active.rest}</span>
+              {checkout && (
+                <div className="checkout">
+                  <small>Checkout</small>
+                  {checkout.map(dartLabel).join('  ')}
+                </div>
+              )}
+            </div>
+          )}
+          <TurnDisplay player={active} unit={isCricket ? ' Marks' : ''} />
+        </section>
+      </div>
 
       <DartPad onDart={throwDart} onUndo={darts.length > 0 ? undo : undefined} />
 
@@ -168,6 +186,13 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     </div>
   )
 }
+
+const Average = ({ player, unit = '' }: { player: PlayerState; unit?: string }) => (
+  <span className="average">
+    Ø {formatAverage(player)}
+    {unit}
+  </span>
+)
 
 /** Hält den Bildschirm an. Der Browser gibt die Sperre beim Verlassen der App frei, daher neu anfordern. */
 function useWakeLock() {

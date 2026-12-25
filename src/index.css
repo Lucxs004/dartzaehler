@@ -7,6 +7,7 @@
   --fill: #e5e5ea;
   --line: #c6c6c8;
   --key-border: #8e8e93;
+  --tile: #d1d1d6;
   --text: #000000;
   --text-2: #636366;
   --green: #1e8c5a;
@@ -28,6 +29,7 @@
     --fill: #2c2c2e;
     --line: #38383a;
     --key-border: #7c7c80;
+    --tile: #48484a;
     --text: #ffffff;
     --text-2: #aeaeb2;
     --green: #34b27a;
@@ -404,10 +406,49 @@ small {
   gap: 8px;
 }
 
-.game header {
+.scoreboard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game header,
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.game .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.game small {
+  flex: none;
+  font-size: 11px;
+}
+
+.rest {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.average {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--fill);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .players {
@@ -416,7 +457,7 @@ small {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 /* 1 bis 3 Spieler teilen sich die ganze Breite */
@@ -428,32 +469,42 @@ small {
 
 .players li {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 2px;
   padding: 6px;
-  border: 2px solid transparent;
+  border: 2px solid var(--key-border);
   border-radius: 10px;
   background: var(--surface);
-  text-align: center;
 }
 
 .players [aria-current] {
   border-color: var(--green);
+  outline: 2px solid var(--green);
 }
 
-.players .name {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-}
-
-.players .rest {
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.players small {
+/* Die 3 Darts als Kacheln, rechts die Summe */
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile {
+  min-width: 2.7em;
+  padding: 0.2em;
+  border-radius: 0.4em;
+  background: var(--tile);
+  text-align: center;
+  font-weight: 600;
+}
+
+.turn strong {
+  margin-left: auto;
+  font-size: 1.3em;
 }
 
 /* Cricket-Tafel */
@@ -464,6 +515,7 @@ small {
   border-collapse: collapse;
   border-radius: 10px;
   overflow: hidden;
+  outline: 2px solid var(--key-border);
   background: var(--surface);
   text-align: center;
 }
@@ -474,12 +526,25 @@ small {
   border-top: 0.5px solid var(--line);
 }
 
+.cricket td {
+  border-left: 0.5px solid var(--line);
+}
+
 .cricket th {
+  width: 52px;
+  padding-left: 6px;
   background: var(--fill);
+  font-size: 20px;
   font-weight: 700;
+  text-align: left;
+}
+
+.cricket .marks th {
+  font-size: 14px;
 }
 
 .cricket .active {
+  border-inline: 3px solid var(--green);
   background: color-mix(in srgb, var(--green) 18%, transparent);
 }
 
@@ -492,81 +557,59 @@ small {
   margin: 0 auto;
 }
 
-.cricket .name {
+.cricket :is(.name, .rest) {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
 }
 
-.cricket .rest {
-  display: block;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.cricket small {
-  font-size: 11px;
-}
-
-/* Ab 5 Spielern nur die Summe, die Darts stehen beim aktiven Spieler */
-.many {
-  font-size: 13px;
-
-  .turn span {
-    display: none;
-  }
-}
-
-.turn {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 6px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.turn strong {
-  min-width: 100%;
-  min-height: 1.3em;
-  font-size: 17px;
-}
+/* Aktueller Spieler, durch eine Linie von den anderen getrennt */
 
 .active-player {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+
+:is(.players, .cricket) + .active-player {
+  padding-top: 8px;
+  border-top: 2px solid var(--text);
+}
+
+.active-player .name {
+  font-size: 20px;
+}
+
+.active-player > .row > small {
+  margin-right: auto;
+  font-size: 13px;
 }
 
 .active-player .score-value {
-  font-size: clamp(5rem, 14vh, 9rem);
+  font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .active-player .turn {
-  gap: 16px;
-  font-size: 22px;
-}
-
-/* Gegengewicht zur Summe, damit die Darts mittig stehen */
-.active-player .turn::before {
-  content: '';
-}
-
-.active-player .turn::before,
-.active-player .turn strong {
-  min-width: 3em;
-  font-size: 22px;
+  gap: 8px;
+  font-size: 20px;
 }
 
 .checkout {
-  min-height: 1.4em;
-  color: var(--green);
-  font-weight: 600;
+  padding: 6px 12px;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
   white-space: pre;
+}
+
+.checkout small {
+  display: block;
+  font-weight: 400;
 }
 
 .pad {
@@ -627,34 +670,64 @@ small {
   border-color: var(--red);
 }
 
-/* Ab 5 Spielern im Hochformat kompakter, damit das Eingabefeld auf den Bildschirm passt */
+/* Hochformat: Der Average steht nur beim aktuellen Spieler, ab 5 Spielern alles kompakter */
 @media (orientation: portrait) {
-  .game:has(.players li:nth-child(5)) {
-    .players li {
-      padding: 2px;
+  .players .average {
+    display: none;
+  }
+
+  .players li {
+    padding: 4px;
+  }
+
+  .players:has(li:nth-child(4)) {
+    gap: 4px;
+
+    .row {
+      flex-wrap: wrap;
+      gap: 0 4px;
     }
 
+    .turn {
+      flex-wrap: wrap;
+      gap: 2px;
+      font-size: 9px;
+    }
+
+    .tile {
+      min-width: 2.2em;
+      padding-inline: 0;
+    }
+  }
+
+  .game:has(.players li:nth-child(5)) {
     .players .rest {
       font-size: 19px;
-      line-height: 1.1;
     }
 
-    .players .turn {
-      gap: 0 3px;
-      font-size: 10px;
-    }
-
-    .players .turn strong {
-      font-size: 14px;
-    }
-
-    .active-player .name {
+    .players .tile {
       display: none;
     }
 
     .active-player .score-value {
-      font-size: 4rem;
+      font-size: 3rem;
     }
+  }
+}
+
+/* Kleine Handys: flachere Cricket-Tafel, damit das Eingabefeld auf den Bildschirm passt */
+@media (orientation: portrait) and (max-height: 700px) {
+  .cricket :is(td, th) {
+    height: 21px;
+    line-height: 1;
+  }
+
+  .cricket svg {
+    height: 18px;
+  }
+
+  .cricket + .active-player .turn {
+    font-size: 15px;
   }
 }
 
@@ -671,23 +744,24 @@ small {
   }
 }
 
-/* iPad quer (Hauptansicht): Spielstand links, Eingabefeld rechts über die ganze Höhe */
+/* iPad quer (Hauptansicht): links oben die Spieler, unten der aktuelle, rechts das Eingabefeld */
 @media (min-width: 700px) and (orientation: landscape) {
   .game {
     height: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto 1fr;
-    gap: 8px 20px;
+    gap: 20px;
   }
 
-  .game > :not(.pad, dialog) {
-    grid-column: 1;
+  .scoreboard {
+    min-height: 0;
+    gap: 14px;
   }
 
-  .pad {
-    grid-column: 2;
-    grid-row: 1 / -1;
+  .players,
+  .active-player {
+    flex: 1;
+    min-height: 0;
   }
 
   .pad button {
@@ -700,27 +774,60 @@ small {
   }
 
   .active-player {
-    align-self: center;
-    font-size: 22px;
+    .name {
+      font-size: 28px;
+    }
+
+    > .row > small {
+      font-size: 17px;
+    }
+
+    .average {
+      font-size: 24px;
+    }
+
+    .score-value {
+      font-size: min(20vh, 12vw);
+    }
+
+    .turn {
+      font-size: 28px;
+    }
   }
 
-  .active-player .score-value {
-    font-size: min(26vh, 16vw);
-  }
-
-  .active-player .turn,
-  .active-player .turn strong,
   .checkout {
-    font-size: 30px;
+    padding: 10px 18px;
+    font-size: 28px;
   }
 
-  .active-player small {
-    font-size: 17px;
+  .checkout small {
+    font-size: 15px;
   }
 
   .cricket :is(td, th) {
-    height: min(6.5vh, 56px);
+    height: min(7vh, 58px);
     font-size: 20px;
+  }
+
+  .cricket th {
+    width: 84px;
+    padding-left: 12px;
+    font-size: 32px;
+  }
+
+  .cricket .marks th {
+    font-size: 20px;
+  }
+
+  /* Bis 5 Spieler */
+  .cricket:not(:has(td:nth-child(7))) {
+    .name {
+      font-size: 17px;
+    }
+
+    .rest {
+      font-size: 28px;
+    }
   }
 
   .cricket svg {
@@ -728,23 +835,66 @@ small {
     height: 32px;
   }
 
-  /* Bis 4 Spieler ist Platz für größere Karten */
-  .players:not(:has(li:nth-child(5))) {
+  /* Bei Cricket zählt die Tafel, der aktuelle Spieler steht kleiner darunter */
+  .cricket + .active-player {
     .name {
-      font-size: 17px;
+      font-size: 22px;
     }
 
-    .rest {
-      font-size: 34px;
-      line-height: 1.1;
+    .average {
+      font-size: 18px;
     }
 
     .turn {
-      font-size: 15px;
-    }
-
-    .turn strong {
       font-size: 22px;
     }
+  }
+
+  /* 4 Spieler stehen als 2 x 2 */
+  .players:has(li:nth-child(4)):not(:has(li:nth-child(5))) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Bis 4 Spieler ist Platz für größere Karten */
+  .players:not(:has(li:nth-child(5))) {
+    li {
+      padding: 6px 12px;
+    }
+
+    .name {
+      font-size: 18px;
+    }
+
+    small {
+      font-size: 14px;
+    }
+
+    .rest {
+      font-size: 40px;
+    }
+
+    .turn {
+      font-size: 16px;
+    }
+  }
+
+  .players:not(:has(li:nth-child(3))) .rest {
+    font-size: 72px;
+  }
+
+  /* Schmale Karten bei 3 und ab 5 Spielern: umbrechen statt überlaufen */
+  .players .turn,
+  .players:has(li:nth-child(5)) .row,
+  .players:has(li:nth-child(3)):not(:has(li:nth-child(4))) .row {
+    flex-wrap: wrap;
+  }
+
+  .players:has(li:nth-child(3)):not(:has(li:nth-child(4))) .turn {
+    font-size: 14px;
+  }
+
+  .players:has(li:nth-child(5)) .average {
+    padding: 2px 5px;
+    font-size: 13px;
   }
 }

@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/game-layout)
+**Erledigt:** Issue #38: Spielbildschirm nach dem von Lucas freigegebenen Entwurf umgebaut. Oben die Spieler, darunter
+nach einer Trennlinie der aktuelle Spieler. Average als Ø-Feld, Checkout im Kasten, graue Kachel je Dart.
+**Entscheidungen:** Cricket: Zielfelder groß am linken Rand, die Zeile „Marks“ zeigt nur die Summe, der aktuelle Spieler steht kleiner.
+Hochformat: Average nur beim aktuellen Spieler, ab 5 Spielern ohne Dart-Kacheln in den Karten.
+**Offen / Probleme:** Rückmeldung vom echten iPad steht aus.
+**Nächster Schritt:** Issue #16, vorher Entwurf für die Turnieransicht abstimmen.
+
 ## 2026-12-25 – Lucas (Branch: lucas/backup)
 **Erledigt:** Issue #18: Daten als JSON-Datei sichern und wieder einspielen, im Tab „Spieler“ unten.
 **Entscheidungen:** Kein eigener Einstellungsbildschirm, dafür `BackupSection`. Der Import ersetzt alles in einer Transaktion.
