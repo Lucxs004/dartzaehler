@@ -96,14 +96,30 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
     onOpen(next.id)
   }
 
+  const isCricket = match.config.mode === 'cricket'
   const showSets = match.format.setsToWinMatch > 1
   const score = (p: PlayerState) => `${showSets ? `${p.sets} Sets · ` : ''}${p.legs} Legs`
+
+  /** Inhalt eines Spielerfelds, gleich für X01 und Cricket. */
+  const card = (p: PlayerState) => (
+    <>
+      <div className="row">
+        <span className="name">{names.get(p.id)}</span>
+        <small>{score(p)}</small>
+      </div>
+      <div className="row">
+        <span className="rest">{isCricket ? p.cricket.score : p.rest}</span>
+        <Average player={p} />
+      </div>
+      <TurnDisplay player={p} />
+    </>
+  )
 
   if (match.status === 'finished') {
     const canPlayOn = state.places.length < state.players.length - 1
     return (
       <MatchSummary
-        cricket={match.config.mode === 'cricket'}
+        cricket={isCricket}
         state={state}
         winnerId={match.winnerId!}
         corrected={match.winnerCorrected}
@@ -119,7 +135,6 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
   }
 
   const dartsLeft = state.newTurn ? 3 : 3 - active.turn.length
-  const isCricket = match.config.mode === 'cricket'
   const checkout = match.config.mode === 'x01' && suggestCheckout(active.rest, dartsLeft, match.config.outRule)
 
   return (
@@ -138,20 +153,12 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
         </header>
         {saveFailed && <p className="error" role="alert">Speichern fehlgeschlagen. Bitte die App neu öffnen.</p>}
 
-        {isCricket && <CricketBoard state={state} names={names} score={score} />}
+        {isCricket && <CricketBoard state={state} card={card} />}
         {!isCricket && state.players.length > 1 && (
           <ol className="players">
             {state.players.map((p) => (
               <li key={p.id} aria-current={p === active || undefined}>
-                <div className="row">
-                  <span className="name">{names.get(p.id)}</span>
-                  <small>{score(p)}</small>
-                </div>
-                <div className="row">
-                  <span className="rest">{p.rest}</span>
-                  <Average player={p} />
-                </div>
-                <TurnDisplay player={p} />
+                {card(p)}
               </li>
             ))}
           </ol>
