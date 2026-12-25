@@ -34,7 +34,8 @@ andere wissen muss, gehört in `HANDOFF.md`, Issues oder Commits.
 - **Einsatz nur auf Handy und Tablet (iPhone, Android, iPad).** Kein Desktop-Layout entwerfen.
 - Der PC dient **nur zum Entwickeln und Testen** (Browser-Emulation, siehe README). Am PC
   wird die App als zentrierte Spalte angezeigt – das reicht.
-- Hochformat (Handy) und Querformat (Tablet) müssen beide funktionieren.
+- **Hauptgerät ist ein iPad im Querformat**, jede Ansicht zuerst dort prüfen (1180 × 820 und 1024 × 670).
+  Hochformat (Handy) muss ebenfalls funktionieren.
 - Touch-Ziele mindestens 48 × 48 px, keine Hover-abhängigen Funktionen, keine Tastatur-Pflicht.
 - Safe-Area-Ränder (Notch, Home-Indicator) über `env(safe-area-inset-*)` berücksichtigen.
 - **iOS beachten:** Alle Browser auf iOS nutzen WebKit → Safari ist der Maßstab.

@@ -74,56 +74,62 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
       </button>
       <h1>Neues Spiel</h1>
 
-      <h2 className="list-title">Spieler in Wurfreihenfolge antippen</h2>
-      <ul className="list">
-        {players?.map((p) => {
-          const position = selected.indexOf(p.id) + 1
-          return (
-            <li key={p.id}>
-              <button aria-pressed={position > 0} disabled={!position && selected.length === MAX_PLAYERS} onClick={() => toggle(p.id)}>
-                <span>{p.name}</span>
-                {position > 0 && <strong className="accent">{position}</strong>}
-              </button>
+      <div className="columns">
+        <section>
+          <h2 className="list-title">Spieler in Wurfreihenfolge antippen</h2>
+          <ul className="list">
+            {players?.map((p) => {
+              const position = selected.indexOf(p.id) + 1
+              return (
+                <li key={p.id}>
+                  <button aria-pressed={position > 0} disabled={!position && selected.length === MAX_PLAYERS} onClick={() => toggle(p.id)}>
+                    <span>{p.name}</span>
+                    {position > 0 && <strong className="accent">{position}</strong>}
+                  </button>
+                </li>
+              )
+            })}
+            {players?.length === 0 && <li className="hint">Lege zuerst im Tab „Spieler“ jemanden an.</li>}
+            {selected.length > 1 && (
+              <li>
+                <button className="accent" onClick={() => setSelected(shuffle(selected))}>
+                  Zufällige Reihenfolge
+                </button>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <section>
+          <ul className="list">
+            <li>
+              <label>
+                Startpunkte
+                <select value={startScore} onChange={(e) => setStartScore(Number(e.target.value))}>
+                  {START_SCORES.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
             </li>
-          )
-        })}
-        {players?.length === 0 && <li className="hint">Lege zuerst im Tab „Spieler“ jemanden an.</li>}
-        {selected.length > 1 && (
-          <li>
-            <button className="accent" onClick={() => setSelected(shuffle(selected))}>
-              Zufällige Reihenfolge
-            </button>
-          </li>
-        )}
-      </ul>
+            <li>
+              <Segmented label="Out-Regel" options={{ single: 'Single-Out', double: 'Double-Out' }} value={outRule} onChange={setOutRule} />
+            </li>
+          </ul>
 
-      <ul className="list">
-        <li>
-          <label>
-            Startpunkte
-            <select value={startScore} onChange={(e) => setStartScore(Number(e.target.value))}>
-              {START_SCORES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-        </li>
-        <li>
-          <Segmented label="Out-Regel" options={{ single: 'Single-Out', double: 'Double-Out' }} value={outRule} onChange={setOutRule} />
-        </li>
-      </ul>
+          <ul className="list">
+            <li>
+              <Segmented label="Format" options={{ firstTo: 'First to', bestOf: 'Best of' }} value={formatType} onChange={setFormatType} />
+            </li>
+            {toWinSelect('Legs', legs, setLegs)}
+            {toWinSelect('Sets', sets, setSets)}
+          </ul>
 
-      <ul className="list">
-        <li>
-          <Segmented label="Format" options={{ firstTo: 'First to', bestOf: 'Best of' }} value={formatType} onChange={setFormatType} />
-        </li>
-        {toWinSelect('Legs', legs, setLegs)}
-        {toWinSelect('Sets', sets, setSets)}
-      </ul>
-
-      <button className="primary wide" disabled={selected.length === 0} onClick={start}>
-        Spiel starten
-      </button>
+          <button className="primary wide" disabled={selected.length === 0} onClick={start}>
+            Spiel starten
+          </button>
+        </section>
+      </div>
     </>
   )
 }
