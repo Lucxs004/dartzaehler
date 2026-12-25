@@ -19,6 +19,9 @@ interface Game {
   locked: boolean
 }
 
+/** Handy, hochkant oder quer. Muss zu den Handy-Regeln in index.css passen. */
+const isPhone = () => matchMedia('(max-width: 639px), (max-height: 500px)').matches
+
 interface Props {
   matchId: Id
   onOpen: (matchId: Id) => void
@@ -177,7 +180,7 @@ export default function GameScreen({ matchId, onOpen, onExit }: Props) {
         </section>
       </div>
 
-      <DartPad onDart={throwDart} onUndo={darts.length > 0 ? undo : undefined} />
+      <DartPad cricketOnly={isCricket && isPhone()} onDart={throwDart} onUndo={darts.length > 0 ? undo : undefined} />
 
       {confirmEnd && (
         <Sheet title="Spiel beenden?" onClose={() => setConfirmEnd(false)}>

@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-25 – Lucas (Branch: lucas/cricket-pad)
+**Erledigt:** Cricket am Handy: nur noch Tasten für 20 bis 15, Bull und Miss, dazu eine höhere Tafel mit
+kleineren Zahlen und durchgehenden Zeilenlinien.
+**Entscheidungen:** Von Lucas als Variante B gewählt. Würfe auf andere Zahlen werden als Miss eingegeben.
+`DartPad` hat dafür die Prop `cricketOnly`, `GameScreen` setzt sie nur am Handy.
+**Offen / Probleme:** Für das iPad liegt ein Entwurf bei Lucas, dort gilt bis zur Freigabe das volle Eingabefeld.
+**Nächster Schritt:** iPad-Cricket, Logo und Gruppenphase nach Rückmeldung.
+
 ## 2026-12-25 – Lucas (Branch: lucas/tournament)
 **Erledigt:** Issues #16 und #17: K.-o.-Turnier anlegen, durchspielen, Sieger korrigieren, fortsetzen, löschen.
 Turniersiege und Turnierfilter in der Statistik.
