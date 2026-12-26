@@ -102,6 +102,9 @@ export interface Group extends GroupPlan {
   second?: GroupPlan
 }
 
+/** Höchstlänge beim Benennen eines Turniers. */
+export const TOURNAMENT_NAME_LENGTH = 30
+
 export interface Tournament {
   id: Id
   name: string

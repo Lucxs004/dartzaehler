@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Trophy } from 'lucide-react'
+import { Pencil, Trophy } from 'lucide-react'
 import Sheet from '../components/Sheet'
 import GroupView from '../components/GroupView'
+import PlayerForm from '../components/PlayerForm'
 import { isPlayable, type Pairing } from '../logic/bracket'
 import type { MatchState } from '../logic/match'
-import type { Id, Match, Tournament } from '../logic/model'
+import { TOURNAMENT_NAME_LENGTH, type Id, type Match, type Tournament } from '../logic/model'
 import { correctWinner, getFollowing, getTournamentState, startMatch } from '../logic/tournament'
-import { deleteTournament, getFinalStates, getMatches, getPlayers, getTournament, newId, saveTournament } from '../storage/db'
+import { deleteTournament, getFinalStates, getMatches, getPlayers, getTournament, getTournaments, newId, saveTournament } from '../storage/db'
 
 interface Data {
   tournament: Tournament
@@ -34,6 +35,7 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
   const [data, setData] = useState<Data>()
   const [selected, setSelected] = useState<Match>()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [others, setOthers] = useState<Tournament[]>() // gesetzt, solange umbenannt wird
 
   useEffect(() => {
     void loadBracket(tournamentId).then(setData)
@@ -63,6 +65,17 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
     await saveTournament(result.tournament, result.changed)
     setSelected(undefined)
     setData(await loadBracket(tournamentId))
+  }
+
+  async function openRename() {
+    setOthers((await getTournaments()).filter((t) => t.id !== tournamentId))
+  }
+
+  async function rename(name: string) {
+    const renamed = { ...tournament, name }
+    await saveTournament(renamed)
+    setOthers(undefined)
+    setData({ ...data!, tournament: renamed })
   }
 
   async function remove() {
@@ -101,7 +114,12 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
         <button className="back" onClick={onExit}>
           Zurück
         </button>
-        <h1>{tournament.name}</h1>
+        <h1>
+          <button aria-label={`${tournament.name}, umbenennen`} onClick={openRename}>
+            {tournament.name}
+            <Pencil aria-hidden />
+          </button>
+        </h1>
         <button className="back danger" onClick={() => setConfirmDelete(true)}>
           Löschen
         </button>
@@ -150,6 +168,12 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
               Korrigieren: {names.get(loserId!)} hat gewonnen
             </button>
           )}
+        </Sheet>
+      )}
+
+      {others && (
+        <Sheet title="Turnier umbenennen" onClose={() => setOthers(undefined)}>
+          <PlayerForm name={tournament.name} maxLength={TOURNAMENT_NAME_LENGTH} others={others} onSave={rename} />
         </Sheet>
       )}
 

@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react'
+import { Plus } from 'lucide-react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
+import PlayerForm from '../components/PlayerForm'
 import ReorderList from '../components/ReorderList'
 import Segmented from '../components/Segmented'
 import Sheet from '../components/Sheet'
 import { emptyRounds, emptySlots, fillRandomly, getSlotsError } from '../logic/bracket'
 import { getGroupPairs } from '../logic/group'
-import type { BracketSize, BracketSlot, GameConfig, GroupPlan, Id, MatchFormat, Player, Playoff, Tournament } from '../logic/model'
+import {
+  TOURNAMENT_NAME_LENGTH,
+  type BracketSize,
+  type BracketSlot,
+  type GameConfig,
+  type GroupPlan,
+  type Id,
+  type MatchFormat,
+  type Player,
+  type Playoff,
+  type Tournament,
+} from '../logic/model'
+import { getFreeName, isNameTaken, sortByName } from '../logic/names'
 import { moveItem } from '../logic/order'
 import { shuffle } from '../logic/shuffle'
-import { getPlayers, getTournaments, newId, saveTournament } from '../storage/db'
+import { getPlayers, getTournaments, newId, newPlayer, savePlayer, saveTournament } from '../storage/db'
 
 /** Zeile zum An- und Abwählen eines Spielers, höchstens `max`. */
 function playerToggle(player: Player, chosen: Id[], onChange: (ids: Id[]) => void, max: number) {
@@ -33,11 +47,15 @@ const PLAYOFF_SIZE = { none: 0, final: 2, semifinal: 4 } as const
 
 export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: (id: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>([])
+  const [tournaments, setTournaments] = useState<Tournament[]>()
+  const [name, setName] = useState('')
+  const [today] = useState(() => new Date().toLocaleDateString('de'))
   const [type, setType] = useState<'knockout' | 'group'>('knockout')
   const [thirdPlace, setThirdPlace] = useState(false)
   const [slots, setSlots] = useState<BracketSlot[]>(emptySlots(8))
   const [editing, setEditing] = useState<number | 'fill'>() // Platz oder zufälliges Auffüllen
   const [chosen, setChosen] = useState<Id[]>([]) // Spieler für das Auffüllen
+  const [adding, setAdding] = useState(false) // neuer Spieler
   const [config, setConfig] = useState<GameConfig>({ mode: 'x01', startScore: 501, outRule: 'double' })
   const [format, setFormat] = useState<MatchFormat>({ legsToWinSet: 1, setsToWinMatch: 1 })
   const [twoGroups, setTwoGroups] = useState(false)
@@ -46,9 +64,8 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   const [playoff, setPlayoff] = useState<Playoff>('final')
 
   useEffect(() => {
-    void getPlayers().then((all) =>
-      setPlayers(all.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name, 'de'))),
-    )
+    void getPlayers().then((all) => setPlayers(sortByName(all.filter((p) => !p.deletedAt))))
+    void getTournaments().then(setTournaments)
   }, [])
 
   const size = slots.length as BracketSize
@@ -60,9 +77,11 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   const sizeA = twoGroups ? Math.ceil(groupIds.length / 2) : groupIds.length
   const groups = twoGroups ? [groupIds.slice(0, sizeA), groupIds.slice(sizeA)] : [groupIds]
   const groupMatches = groups.reduce((sum, { length: n }) => sum + (n * (n - 1)) / 2, 0)
+  const defaultName = getFreeName(`Turnier vom ${today}`, tournaments ?? [])
   const error = getError()
 
   function getError(): string | null {
+    if (isNameTaken(name, tournaments ?? [])) return 'Diesen Turniernamen gibt es schon.'
     const count = isGroup ? groupIds.length : slots.filter((s) => s.type === 'player').length
     if (isGroup && count < (twoGroups ? 6 : 3)) return `Wähle ${twoGroups ? '6 bis 12' : '3 bis 6'} Spieler.`
     const slotsError = isGroup ? null : getSlotsError(slots)
@@ -104,12 +123,21 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
     setEditing(undefined)
   }
 
+  /** Der neue Spieler ist gleich dabei: in der Gruppe, auf dem angetippten Platz oder beim Auffüllen. */
+  async function addPlayer(playerName: string) {
+    const player = newPlayer(playerName)
+    await savePlayer(player)
+    setPlayers(sortByName([...players, player]))
+    setAdding(false)
+    if (isGroup) setGroupIds([...groupIds, player.id])
+    else if (editing === 'fill') setChosen([...chosen, player.id])
+    else setSlot({ type: 'player', playerId: player.id })
+  }
+
   async function start() {
-    const day = `Turnier vom ${new Date().toLocaleDateString('de')}`
-    const sameDay = (await getTournaments()).filter((t) => t.name.startsWith(day)).length
     const tournament: Tournament = {
       id: newId(),
-      name: sameDay ? `${day} (${sameDay + 1})` : day,
+      name: name.trim() || defaultName,
       ...(isGroup
         ? {
             size: PLAYOFF_SIZE[playoff],
@@ -134,6 +162,35 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
       </button>
     </li>
   )
+  const newPlayerRow = (full: boolean) => (
+    <li>
+      <button className="accent" disabled={full} onClick={() => setAdding(true)}>
+        <span>Neuen Spieler hinzufügen</span>
+        <Plus aria-hidden />
+      </button>
+    </li>
+  )
+  const newPlayerSheet = adding && (
+    <Sheet title="Neuer Spieler" onClose={() => setAdding(false)}>
+      <PlayerForm others={players} onSave={addPlayer} />
+    </Sheet>
+  )
+  const nameInput = (
+    <li>
+      <label>
+        Name
+        <input
+          placeholder={defaultName}
+          maxLength={TOURNAMENT_NAME_LENGTH}
+          autoComplete="off"
+          enterKeyHint="done"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      </label>
+    </li>
+  )
   const typeSelect = (
     <li>
       <Segmented label="Turnierart" options={{ knockout: 'K.-o.', group: 'Gruppenphase' }} value={type} onChange={changeType} />
@@ -141,7 +198,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   )
   const startButton = (
     <>
-      <button className="primary wide" disabled={error !== null} onClick={start}>
+      <button className="primary wide" disabled={error !== null || !tournaments} onClick={start}>
         Turnier starten
       </button>
       {error && <p className="list-title">{error}</p>}
@@ -158,6 +215,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
         <div className="columns">
           <section>
             <ul className="list">
+              {nameInput}
               {typeSelect}
               <li>
                 <Segmented
@@ -184,6 +242,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
             <h2 className="list-title">Spieler ({twoGroups ? '6 bis 12' : '3 bis 6'})</h2>
             <ul className="list">
               {players.map((p) => playerToggle(p, groupIds, setGroupIds, maxPlayers))}
+              {newPlayerRow(groupIds.length >= maxPlayers)}
             </ul>
             {twoGroups && groupIds.length >= 6 && (
               <>
@@ -212,6 +271,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
             )}
           </section>
         </div>
+        {newPlayerSheet}
       </>
     )
   }
@@ -226,6 +286,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
       <div className="columns">
         <section>
           <ul className="list">
+            {nameInput}
             {typeSelect}
             <li>
               <Segmented
@@ -277,7 +338,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
         </section>
       </div>
 
-      {typeof editing === 'number' && (
+      {typeof editing === 'number' && !adding && (
         <Sheet title={`Platz ${editing + 1}`} onClose={() => setEditing(undefined)}>
           <ul className="list">
             {waiting.map((p) => (
@@ -285,6 +346,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
                 <button onClick={() => setSlot({ type: 'player', playerId: p.id })}>{p.name}</button>
               </li>
             ))}
+            {newPlayerRow(false)}
             <li>
               <button className="accent" onClick={() => setSlot({ type: 'bye' })}>
                 Freilos
@@ -299,17 +361,19 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
         </Sheet>
       )}
 
-      {editing === 'fill' && (
+      {editing === 'fill' && !adding && (
         <Sheet title="Wer spielt noch mit?" onClose={() => setEditing(undefined)}>
           {waiting.length === 0 && <p>Alle Spieler sind gesetzt, der Rest wird Freilos.</p>}
           <ul className="list">
             {waiting.map((p) => playerToggle(p, chosen, setChosen, freeCount))}
+            {newPlayerRow(chosen.length >= freeCount)}
           </ul>
           <button className="primary" onClick={fill}>
             {chosen.length} Spieler verteilen{chosen.length < freeCount && ', Rest Freilos'}
           </button>
         </Sheet>
       )}
+      {newPlayerSheet}
     </>
   )
 }
