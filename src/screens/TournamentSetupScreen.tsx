@@ -62,7 +62,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
   const [groupCount, setGroupCount] = useState<1 | 2>(1)
   const [groupIds, setGroupIds] = useState<Id[]>([]) // bei zwei Gruppen erst A, dann B
   const [groupFormat, setGroupFormat] = useState<MatchFormat>({ legsToWinSet: 2, setsToWinMatch: 1 })
-  const [groupPlayoff, setPlayoff] = useState<Playoff>('final')
+  const [playoff, setPlayoff] = useState<Playoff>('final')
 
   useEffect(() => {
     void getPlayers().then((all) => setPlayers(sortByName(all.filter((p) => !p.deletedAt))))
@@ -75,7 +75,6 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
   const isLeague = type === 'league'
   const isGroup = type === 'group' || isLeague
   const twoGroups = groupCount === 2 && !isLeague
-  const playoff = isLeague ? 'semifinal' : groupPlayoff
   const hasThirdPlace = thirdPlace && !(isGroup && playoff === 'none')
   const minPlayers = isLeague ? 5 : twoGroups ? 6 : 3
   const maxPlayers = twoGroups || isLeague ? 12 : 6
@@ -101,6 +100,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
     setType(next)
     setThirdPlace(next !== 'knockout')
     setFormat({ legsToWinSet: next === 'knockout' ? 1 : 3, setsToWinMatch: 1 })
+    setPlayoff(next === 'league' || groupCount === 2 ? 'semifinal' : 'final')
     if (next === 'group' && groupCount === 1) setGroupIds(groupIds.slice(0, 6))
   }
 
@@ -221,28 +221,31 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
               {nameInput}
               {typeSelect}
               {!isLeague && (
-                <>
-                  <li>
-                    <Segmented
-                      label="Gruppen"
-                      options={{ one: 'Eine Gruppe', two: 'Zwei Gruppen' }}
-                      value={twoGroups ? 'two' : 'one'}
-                      onChange={(value) => changeGroups(value === 'two')}
-                    />
-                  </li>
-                  <li>
-                    <Segmented
-                      label="Nach der Gruppe"
-                      options={twoGroups ? { final: 'Finale', semifinal: 'Halbfinale' } : { none: 'Nur Tabelle', final: 'Finale', semifinal: 'Halbfinale' }}
-                      value={playoff}
-                      onChange={setPlayoff}
-                    />
-                  </li>
-                </>
+                <li>
+                  <Segmented
+                    label="Gruppen"
+                    options={{ one: 'Eine Gruppe', two: 'Zwei Gruppen' }}
+                    value={twoGroups ? 'two' : 'one'}
+                    onChange={(value) => changeGroups(value === 'two')}
+                  />
+                </li>
               )}
+              <li>
+                <Segmented
+                  label="Nach der Tabelle"
+                  options={{ ...(!isLeague && !twoGroups && { none: 'Nur Tabelle' }), final: 'Nur Finale', semifinal: 'Mit Halbfinale' }}
+                  value={playoff}
+                  onChange={setPlayoff}
+                />
+              </li>
               {playoff !== 'none' && thirdPlaceSwitch}
             </ul>
-            {isLeague && <p className="list-title">Eine Tabelle, jeder hat 2 Spiele gegen ausgeloste Gegner. Die besten 4 kommen ins Halbfinale.</p>}
+            <p className="list-title">
+              {isLeague && 'Eine Tabelle, jeder hat 2 Spiele gegen ausgeloste Gegner. '}
+              {playoff === 'final' && `${twoGroups ? 'Die beiden Gruppensieger' : 'Platz 1 und 2'} spielen direkt das Finale.`}
+              {playoff === 'semifinal' && `${twoGroups ? 'Die ersten 2 jeder Gruppe' : 'Die besten 4'} kommen ins Halbfinale.`}
+              {playoff === 'none' && 'Es gewinnt der Erste der Tabelle.'}
+            </p>
             <GameSettings config={config} onConfig={setConfig} />
             {startButton}
           </section>

@@ -127,8 +127,8 @@ it('wartet mit der Endrunde auf das Entscheidungsleg der zweiten Gruppe', () => 
   expect(getFollowing(tournament, 'm1')).toEqual(['m6'])
 })
 
-const league = (players: string): Tournament => {
-  const base = withGroup('semifinal', 4)
+const league = (players: string, playoff: Playoff = 'semifinal', size: 2 | 4 = 4): Tournament => {
+  const base = withGroup(playoff, size)
   return { ...base, group: { ...base.group!, playerIds: [...players], matchIds: Array(players.length).fill(null), league: true } }
 }
 
@@ -149,4 +149,21 @@ it('spielt in der Ligaphase zu zweit um Platz 4 und übernimmt eine Korrektur', 
   const { changed } = correctWinner(tournament, matches, 'm5')
   const corrected = getTournamentState(tournament, [...matches.slice(0, 5), ...changed], states)
   expect(corrected.bracket[0][0].players).toEqual(['a', 'e'])
+})
+
+it('spielt nach der Ligaphase direkt das Finale, mit Entscheidungsleg um Platz 2', () => {
+  // a, c und e gewinnen beide Spiele, b, d und f keins
+  const { played, matches, state } = run(league('abcdef', 'final', 2), ['a', 'c', 'e', 'c', 'e', 'a', 'eca', 'b', 'e'])
+  expect(played.slice(6, 7)).toEqual(['ace'])
+  expect(matches[6].format).toEqual({ legsToWinSet: 1, setsToWinMatch: 1 })
+  expect(played[7][0]).toBe('a') // Spiel um Platz 3
+  expect(played[8]).toBe('ec')
+  expect(state).toMatchObject({ championId: 'e', next: undefined })
+})
+
+it('verlangt beim direkten Finale kein Entscheidungsleg um Platz 4', () => {
+  // a und c gewinnen beide Spiele, d eins, b und e keins
+  const { state } = run(league('abcde', 'final', 2), ['a', 'c', 'a', 'c', 'd'])
+  expect(state.groups[0].decider).toBeNull()
+  expect(state.bracket[0][0].players).toEqual(['a', 'c'])
 })

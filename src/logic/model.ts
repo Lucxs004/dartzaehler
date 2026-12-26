@@ -98,7 +98,7 @@ export interface Group extends GroupPlan {
   format: MatchFormat
   /** Mit zwei Gruppen nicht 'none'. */
   playoff: Playoff
-  /** Ligaphase wie in der Champions League: eine Tabelle, jeder hat 2 ausgeloste Gegner. Danach Halbfinale. */
+  /** Ligaphase wie in der Champions League: eine Tabelle, jeder hat 2 ausgeloste Gegner. Danach Finale oder Halbfinale. */
   league?: true
   /** Gruppe B. Fehlt, wenn alle in einer Gruppe spielen. */
   second?: GroupPlan

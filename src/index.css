@@ -403,6 +403,8 @@ small {
 .segmented button {
   justify-content: center;
   text-align: center;
+  min-width: min-content; /* lange Wörter ragen am Handy sonst heraus */
+  padding: 0 6px;
   margin: 3px;
   border-radius: 8px;
   background: none;

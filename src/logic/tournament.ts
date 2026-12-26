@@ -32,6 +32,8 @@ function mapPlans({ group }: Tournament, change: (plan: GroupPlan, index: number
 export function getTournamentState(tournament: Tournament, matches: Match[], states: Map<Id, MatchState>): TournamentState {
   const { group: settings, rounds } = tournament
   const plans = getPlans(tournament)
+  /** Nur Ligaphase: So viele kommen weiter, um den letzten dieser Plätze gibt es ein Entscheidungsleg. */
+  const leaguePlaces = settings?.league && (settings.playoff === 'final' ? 2 : 4)
   const pairing = (players: (Id | null)[], matchId: Id | null): Pairing => {
     const match = matches.find((m) => m.id === matchId)
     return { players, bye: false, matchId, winnerId: match?.status === 'finished' ? match.winnerId : null }
@@ -48,7 +50,7 @@ export function getTournamentState(tournament: Tournament, matches: Match[], sta
     // Zu zweit (nur Ligaphase) zählt der Sieger, er kann von Hand korrigiert sein
     const first = deciderMatch?.playerIds.length === 2 ? places.slice(0, 1).map(() => deciderMatch.winnerId!) : places
     const order = first.length > 0 ? [...first, ...deciderMatch!.playerIds.filter((id) => !first.includes(id))] : []
-    const { rows, tied } = getTable(plan.playerIds, results, order, settings?.league && 4)
+    const { rows, tied } = getTable(plan.playerIds, results, order, leaguePlaces)
     let decider: Pairing | null = null
     if (results.length === pairings.length) {
       const players = deciderMatch?.playerIds ?? tied
