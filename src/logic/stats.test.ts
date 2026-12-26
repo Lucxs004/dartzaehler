@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { getMatchState } from './match'
 import type { Match } from './model'
-import { getCricketStats, getX01Stats, type Game } from './stats'
+import { getCricketStats, getX01Stats, rankByAverage, type Game } from './stats'
 import { play, setup, setupCricket } from './testUtils'
 
 function finished(text: string, options?: Parameters<typeof setup>[1]): Game {
@@ -82,4 +82,24 @@ it('nennt den höchsten Average eines einzelnen Spiels', () => {
   const cricket = (text: string): Game => ({ match: { ...match, status: 'finished', winnerId: 'a' }, darts: play(match, text) })
   const games = [cricket('T20 T19 T18 0 0 0 T17 T16 T15 0 0 0 D25 25'), cricket('T20 T19 0 0 0 0 T18 T17 0 0 0 0 T16 T15 0 0 0 0 D25 25')]
   expect(getCricketStats('a', games).bestMarksPerRound).toBeCloseTo((21 / 8) * 3)
+})
+
+it('ordnet die Spieler eines Turniers nach dem Average über alle Spiele', () => {
+  const game = (playerIds: string[], text: string, winnerId: string): Game => {
+    const match = setup(playerIds)
+    return { match: { ...match, status: 'finished', winnerId }, darts: play(match, text) }
+  }
+  // a: 101 mit 3 und 101 mit 5 Darts, c: 60 mit 3 Darts, b wirft nicht
+  const games = [game(['b', 'a'], '0 0 0 T20 1 D20', 'a'), game(['c', 'a'], '20 20 20 T20 T20 0 0 0 T20 1 D20', 'a')]
+  expect(rankByAverage(games)).toEqual(['a', 'c', 'b'])
+  expect(getX01Stats('a', games).average).toBeCloseTo((202 / 8) * 3)
+
+  const unfinished: Game = { ...games[1], match: { ...games[1].match, status: 'running' } }
+  expect(rankByAverage([games[0], unfinished])).toEqual(['a', 'b'])
+})
+
+it('ordnet bei Cricket nach Marks pro Runde', () => {
+  const match = setupCricket(['a', 'b'])
+  const darts = play(match, '20 0 0 T20 T19 T18 0 0 0 T17 T16 T15 0 0 0 D25 25')
+  expect(rankByAverage([{ match: { ...match, status: 'finished', winnerId: 'b' }, darts }])).toEqual(['b', 'a'])
 })

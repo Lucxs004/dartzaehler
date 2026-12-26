@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Sheet from '../components/Sheet'
+import StatsTable from '../components/StatsTable'
 import { formatAverage, type MatchState } from '../logic/match'
 import type { Id } from '../logic/model'
 import type { Game } from '../logic/stats'
@@ -25,7 +26,7 @@ export default function MatchSummary({ game, state, winnerId, corrected, names, 
   const cricket = game.match.config.mode === 'cricket'
   const order = [...new Set([winnerId, ...places, ...players.map((p) => p.id)])]
   const ranking = order.map((id) => players.find((p) => p.id === id)!)
-  const stats = ranking.map((p) => (cricket ? getCricketRows : getX01Rows)(p.id, [game], true))
+  const getRows = cricket ? getCricketRows : getX01Rows
   // Mit nur einem offenen Spieler steht auch der letzte Platz fest.
   const hasPlace = (i: number) => i < places.length || places.length === players.length - 1
 
@@ -80,28 +81,7 @@ export default function MatchSummary({ game, state, winnerId, corrected, names, 
         </button>
       )}
       <h2 className="list-title">Statistik dieses Spiels</h2>
-      <div className="match-stats">
-        <table className="summary">
-          <thead>
-            <tr>
-              <th></th>
-              {ranking.map((p) => (
-                <th key={p.id}>{names.get(p.id)}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {stats[0].map(([label], row) => (
-              <tr key={label}>
-                <th scope="row">{label}</th>
-                {stats.map((rows, i) => (
-                  <td key={ranking[i].id}>{rows[row][1]}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <StatsTable playerIds={order} getRows={(id) => getRows(id, [game], 'match')} header={(id) => names.get(id)} />
       {confirmDiscard && (
         <Sheet title="Spiel verwerfen?" onClose={() => setConfirmDiscard(false)}>
           <p>Es verschwindet endgültig aus Verlauf und Statistik.</p>

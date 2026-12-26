@@ -565,6 +565,42 @@ main > .theme {
   }
 }
 
+/* Gesamtstatistik: als Block, damit nur die Kopfzeile dem Hell-Dunkel-Knopf ausweicht */
+.tournament-stats {
+  display: block;
+
+  header {
+    margin: 10px 0 12px;
+  }
+
+  h1 {
+    flex: 1;
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+
+  .champion {
+    margin-bottom: 12px;
+  }
+
+  p.list-title {
+    text-align: center;
+  }
+
+  /* So breit, wie die Spieler Platz brauchen */
+  .match-stats {
+    width: fit-content;
+    min-width: min(700px, 100%);
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .tournament-stats .match-stats th:first-child {
+    min-width: 180px;
+  }
+}
+
 .tournament h1 button {
   padding: 0;
   display: flex;
