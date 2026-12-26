@@ -156,3 +156,7 @@ export function createDartRecord(match: Match, darts: Dart[], dart: Dart): DartR
     bust: after.bust,
   }
 }
+
+/** Laufende und pausierte Matches, neueste zuerst. */
+export const getOpenMatches = (matches: Match[]): Match[] =>
+  matches.filter((m) => m.status === 'running' || m.status === 'paused').sort((a, b) => b.createdAt - a.createdAt)

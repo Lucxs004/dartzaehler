@@ -1228,12 +1228,35 @@ main > .theme {
   }
 }
 
+.recent {
+  margin-top: 16px;
+}
+
 /* Setup und Statistik im Querformat zweispaltig */
 @media (min-width: 640px) and (orientation: landscape) {
   .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
+  }
+
+  /* Zuletzt offene Spiele und Turniere in der freien Fläche unter der kürzeren Spalte, hochkant am Ende */
+  .columns:has(.recent) {
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+
+    > :first-child:not(:has(~ .left)),
+    > :nth-child(2):has(~ .left) {
+      grid-row: 1 / span 2;
+    }
+
+    > .recent {
+      grid-area: 2 / 2;
+    }
+
+    > .recent.left {
+      grid-area: 2 / 1;
+    }
   }
 
   main:has(.columns) h1 {
