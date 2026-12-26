@@ -5,14 +5,13 @@ import PlayerForm from '../components/PlayerForm'
 import ReorderList from '../components/ReorderList'
 import Sheet from '../components/Sheet'
 import type { GameConfig, Id, Match, MatchFormat, Player } from '../logic/model'
+import { sortByName } from '../logic/names'
 import { insertSorted, moveItem } from '../logic/order'
 import { shuffle } from '../logic/shuffle'
 import { getPlayers, newId, newPlayer, saveMatch, savePlayer } from '../storage/db'
 
 const MAX_PLAYERS = 12
 const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS }, (_, i) => i + 1)
-
-const sortByName = (players: Player[]) => players.sort((a, b) => a.name.localeCompare(b.name, 'de'))
 
 export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
   const [players, setPlayers] = useState<Player[]>()
