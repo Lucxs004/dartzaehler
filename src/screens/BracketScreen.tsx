@@ -126,7 +126,7 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
       </header>
 
       {tournament.group ? (
-        <GroupView state={state} playoff={tournament.group.playoff} names={names} score={score} onSelect={select} />
+        <GroupView state={state} playoff={tournament.group.playoff} league={tournament.group.league} names={names} score={score} onSelect={select} />
       ) : (
         <div className="bracket">
           {bracket.map((pairings, r) => (
@@ -155,7 +155,7 @@ export default function BracketScreen({ tournamentId, onOpen, onExit }: Props) {
       )}
       {next && (
         <button className="primary wide" onClick={() => play(next)}>
-          {next.matchId ? 'Weiterspielen' : 'Nächstes Spiel'}: {next.players.map((id) => names.get(id!)).join(' gegen ')}
+          {next.matchId ? 'Weiterspielen' : 'Nächstes Spiel'}: {next.players.length > 2 ? 'Entscheidungsleg' : next.players.map((id) => names.get(id!)).join(' gegen ')}
         </button>
       )}
 

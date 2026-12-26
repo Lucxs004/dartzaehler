@@ -6,6 +6,8 @@ import type { GroupState, TournamentState } from '../logic/tournament'
 interface Props {
   state: TournamentState
   playoff: Playoff
+  /** Ligaphase mit ausgelosten Gegnern. */
+  league?: boolean
   names: Map<Id, string>
   /** Gewonnene Legs oder Sets, sobald das Match der Paarung beendet ist. */
   score: (pairing: Pairing, playerId: Id) => number | undefined
@@ -14,13 +16,14 @@ interface Props {
 
 /** Beschriftung der Setzliste, solange die Tabelle noch offen ist. */
 const RANKS = ['1. der Gruppe', '2. der Gruppe', '3. der Gruppe', '4. der Gruppe']
+const RANKS_LEAGUE = RANKS.map((rank) => rank.replace('Gruppe', 'Tabelle'))
 const RANKS_TWO = ['1. Gruppe A', '1. Gruppe B', '2. Gruppe A', '2. Gruppe B']
 
 /** Tabellen, Endspiele und Gruppenspiele. */
-export default function GroupView({ state, playoff, names, score, onSelect }: Props) {
+export default function GroupView({ state, playoff, league, names, score, onSelect }: Props) {
   const { groups, bracket, thirdPlace, next } = state
   const two = groups.length > 1
-  const ranks = two ? RANKS_TWO : RANKS
+  const ranks = two ? RANKS_TWO : league ? RANKS_LEAGUE : RANKS
   const hasSemifinal = playoff === 'semifinal'
   /** So viele kommen je Gruppe weiter. */
   const qualified = { none: 0, final: 2, semifinal: 4 }[playoff] / groups.length
@@ -53,7 +56,7 @@ export default function GroupView({ state, playoff, names, score, onSelect }: Pr
 
   const tableView = ({ table, decider }: GroupState, i: number) => (
     <>
-      <h2 className="list-title">Tabelle{groupName(i)}</h2>
+      <h2 className="list-title">Tabelle{league ? ': Die besten 4 kommen weiter' : groupName(i)}</h2>
       <table className="ranking">
         <thead>
           <tr>
@@ -95,7 +98,7 @@ export default function GroupView({ state, playoff, names, score, onSelect }: Pr
   const semifinals = hasSemifinal && matchList('Halbfinale', bracket[0].map((p, i) => row(p, i === 0 ? [ranks[0], ranks[3]] : [ranks[1], ranks[2]])))
   const third = thirdPlace && matchList('Spiel um Platz 3', row(thirdPlace, hasSemifinal ? ['Verlierer 1', 'Verlierer 2'] : ranks.slice(2)))
   const final = bracket.length > 0 && matchList('Finale', row(bracket.at(-1)![0], hasSemifinal ? ['Sieger 1', 'Sieger 2'] : ranks))
-  const matchesView = ({ pairings }: GroupState, i: number) => matchList(`Gruppenspiele${groupName(i)}`, pairings.map((p) => row(p)))
+  const matchesView = ({ pairings }: GroupState, i: number) => matchList(league ? 'Ligaspiele (ausgelost)' : `Gruppenspiele${groupName(i)}`, pairings.map((p) => row(p)))
 
   if (two) {
     return (

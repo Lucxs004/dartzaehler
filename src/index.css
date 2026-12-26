@@ -402,6 +402,7 @@ small {
 
 .segmented button {
   justify-content: center;
+  text-align: center;
   margin: 3px;
   border-radius: 8px;
   background: none;

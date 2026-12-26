@@ -15,6 +15,16 @@ Vorlage:
 
 ---
 
+## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
+**Erledigt:** Dritte Turnierart „Champions League“: 5 bis 12 Spieler in einer Tabelle, jeder hat 2 Spiele gegen ausgeloste
+Gegner, die besten 4 spielen Halbfinale und Finale, wahlweise mit Spiel um Platz 3.
+**Entscheidungen:** 2 Spiele je Spieler, weil 3 bei ungerader Spielerzahl nicht aufgehen (Lucas). Bei Gleichstand zählen Siege,
+Leg-Differenz und gewonnene Legs, danach ein Entscheidungsleg nur um den letzten Platz im Halbfinale, sonst das Los.
+Gespeichert als Gruppe mit dem neuen optionalen Feld `league`, `playerIds` in ausgeloster Reihenfolge, Paarungen aus
+`getLeaguePairs`. `getTable` hat einen optionalen vierten Parameter `places`. Alte Daten und Sicherungen bleiben lesbar.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
 ## 2026-12-26 – Lucas (Branch: claude/project-thread-z4uwfk)
 **Erledigt:** Turniere lassen sich beim Anlegen benennen und jederzeit umbenennen (Name im Turnier antippen).
 „Neuen Spieler hinzufügen“ gibt es auch im Turnier: in der Spielerliste der Gruppenphase, beim Belegen eines Platzes und
