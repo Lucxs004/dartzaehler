@@ -15,6 +15,14 @@ Vorlage:
 
 ---
 
+## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
+**Erledigt:** Auch in der Champions League wählbar: „Nur Finale“ (Platz 1 gegen 2) oder „Mit Halbfinale“. Die Gruppenphase
+hatte die Auswahl schon, sie ist jetzt klarer beschriftet, dazu steht darunter ein Satz, wer weiterkommt.
+**Entscheidungen:** Bei „Nur Finale“ geht das Entscheidungsleg der Ligaphase um Platz 2 statt 4. Ein Gleichstand um Platz 3 und 4
+wird dann ausgelost. Vorgabe in der Champions League bleibt das Halbfinale. Keine Änderung am Datenformat.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
 ## 2026-12-26 – Lucas (Branch: claude/project-thread-z4uwfk)
 **Erledigt:** Der Tab „Turnier“ öffnet direkt „Neues Turnier“. Dort und bei „Neues Spiel“ stehen in der freien Fläche die
 letzten 3 offenen Turniere bzw. Spiele zum Fortsetzen, hochkant am Ende der Seite.

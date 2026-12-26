@@ -56,7 +56,7 @@ export default function GroupView({ state, playoff, league, names, score, onSele
 
   const tableView = ({ table, decider }: GroupState, i: number) => (
     <>
-      <h2 className="list-title">Tabelle{league ? ': Die besten 4 kommen weiter' : groupName(i)}</h2>
+      <h2 className="list-title">Tabelle{league ? `: Die besten ${qualified} kommen weiter` : groupName(i)}</h2>
       <table className="ranking">
         <thead>
           <tr>
