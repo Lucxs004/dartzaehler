@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
-import GameSettings, { FormatSettings } from '../components/GameSettings'
+import GameSettings, { FormatSettings, StartScoreRow } from '../components/GameSettings'
 import PlayerForm from '../components/PlayerForm'
 import RecentTournaments from '../components/RecentTournaments'
 import ReorderList from '../components/ReorderList'
@@ -58,6 +58,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
   const [chosen, setChosen] = useState<Id[]>([]) // Spieler für das Auffüllen
   const [adding, setAdding] = useState(false) // neuer Spieler
   const [config, setConfig] = useState<GameConfig>({ mode: 'x01', startScore: 501, outRule: 'double' })
+  const [startScores, setStartScores] = useState<NonNullable<Tournament['startScores']>>({}) // leer = wie die übrigen Spiele
   const [format, setFormat] = useState<MatchFormat>({ legsToWinSet: 1, setsToWinMatch: 1 })
   const [groupCount, setGroupCount] = useState<1 | 2>(1)
   const [groupIds, setGroupIds] = useState<Id[]>([]) // bei zwei Gruppen erst A, dann B
@@ -75,6 +76,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
   const isLeague = type === 'league'
   const isGroup = type === 'group' || isLeague
   const twoGroups = groupCount === 2 && !isLeague
+  const hasSemifinal = !isGroup || playoff === 'semifinal'
   const hasThirdPlace = thirdPlace && !(isGroup && playoff === 'none')
   const minPlayers = isLeague ? 5 : twoGroups ? 6 : 3
   const maxPlayers = twoGroups || isLeague ? 12 : 6
@@ -154,6 +156,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
         : { size, slots, rounds: emptyRounds(size) }),
       ...(hasThirdPlace && { thirdPlace: null }),
       config,
+      ...(config.mode === 'x01' && { startScores: hasSemifinal ? startScores : { final: startScores.final } }),
       format,
       createdAt: Date.now(),
     }
@@ -202,6 +205,24 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
       <Segmented label="Turnierart" options={{ knockout: 'K.-o.', group: 'Gruppenphase', league: 'Champions League' }} value={type} onChange={changeType} />
     </li>
   )
+  const gameSettings = (
+    <GameSettings config={config} onConfig={setConfig}>
+      {config.mode === 'x01' && hasSemifinal && (
+        <StartScoreRow
+          label="Startpunkte im Halbfinale"
+          value={startScores.semifinal ?? config.startScore}
+          onChange={(semifinal) => setStartScores({ ...startScores, semifinal })}
+        />
+      )}
+      {config.mode === 'x01' && !(isGroup && playoff === 'none') && (
+        <StartScoreRow
+          label="Startpunkte im Finale"
+          value={startScores.final ?? config.startScore}
+          onChange={(final) => setStartScores({ ...startScores, final })}
+        />
+      )}
+    </GameSettings>
+  )
   const startButton = (
     <>
       <button className="primary wide" disabled={error !== null || !tournaments} onClick={start}>
@@ -246,7 +267,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
               {playoff === 'semifinal' && `${twoGroups ? 'Die ersten 2 jeder Gruppe' : 'Die besten 4'} kommen ins Halbfinale.`}
               {playoff === 'none' && 'Es gewinnt der Erste der Tabelle.'}
             </p>
-            <GameSettings config={config} onConfig={setConfig} />
+            {gameSettings}
             {startButton}
           </section>
           <section>
@@ -309,7 +330,7 @@ export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => 
             </li>
             {thirdPlaceSwitch}
           </ul>
-          <GameSettings config={config} onConfig={setConfig} />
+          {gameSettings}
           <FormatSettings format={format} onFormat={setFormat} />
           {startButton}
         </section>

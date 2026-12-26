@@ -16,6 +16,13 @@ Vorlage:
 ---
 
 ## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
+**Erledigt:** Bei X01-Turnieren sind die Startpunkte für Halbfinale und Finale einzeln wählbar, in allen drei Turnierarten.
+**Entscheidungen:** Neues optionales Feld `startScores` im Turnier. Fehlt ein Wert, gilt der des Turniers, alte Turniere und
+Sicherungen laufen unverändert. Das Spiel um Platz 3 nimmt die Startpunkte des Halbfinales, bei „Nur Finale“ die der übrigen Spiele.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
+## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
 **Erledigt:** Auch in der Champions League wählbar: „Nur Finale“ (Platz 1 gegen 2) oder „Mit Halbfinale“. Die Gruppenphase
 hatte die Auswahl schon, sie ist jetzt klarer beschriftet, dazu steht darunter ein Satz, wer weiterkommt.
 **Entscheidungen:** Bei „Nur Finale“ geht das Entscheidungsleg der Ligaphase um Platz 2 statt 4. Ein Gleichstand um Platz 3 und 4

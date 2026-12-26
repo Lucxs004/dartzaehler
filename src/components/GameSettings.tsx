@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { GameConfig, MatchFormat } from '../logic/model'
 import Segmented from './Segmented'
 
@@ -8,10 +8,27 @@ const TO_WIN = Array.from({ length: 10 }, (_, i) => i + 1)
 interface SettingsProps {
   config: GameConfig
   onConfig: (config: GameConfig) => void
+  /** Weitere Zeilen unter den Startpunkten, nur bei X01. */
+  children?: ReactNode
+}
+
+export function StartScoreRow({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  return (
+    <li>
+      <label>
+        {label}
+        <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
+          {START_SCORES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+    </li>
+  )
 }
 
 /** Modus, Startpunkte und Out-Regel, für Spiel und Turnier gleich. */
-export default function GameSettings({ config, onConfig }: SettingsProps) {
+export default function GameSettings({ config, onConfig, children }: SettingsProps) {
   return (
     <ul className="list">
       <li>
@@ -24,16 +41,8 @@ export default function GameSettings({ config, onConfig }: SettingsProps) {
       </li>
       {config.mode === 'x01' && (
         <>
-          <li>
-            <label>
-              Startpunkte
-              <select value={config.startScore} onChange={(e) => onConfig({ ...config, startScore: Number(e.target.value) })}>
-                {START_SCORES.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-          </li>
+          <StartScoreRow label="Startpunkte" value={config.startScore} onChange={(startScore) => onConfig({ ...config, startScore })} />
+          {children}
           <li>
             <Segmented
               label="Out-Regel"
