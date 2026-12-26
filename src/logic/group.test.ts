@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getGroupPairs, getPlayoffSlots, getSeeds, getTable, type GroupResult } from './group'
+import { getGroupPairs, getLeaguePairs, getPlayoffSlots, getSeeds, getTable, type GroupResult } from './group'
 
 /** "ab 2:1" = a gegen b, 2:1 Legs. */
 const result = (text: string): GroupResult => {
@@ -73,4 +73,47 @@ it('setzt bei zwei Gruppen jeden Sieger gegen den Zweiten der anderen Gruppe', (
   const ids = (playoff: 'final' | 'semifinal') => getPlayoffSlots(seeds, playoff).map((s) => s.type === 'player' && s.playerId).join('')
   expect(ids('semifinal')).toBe('ayxb')
   expect(ids('final')).toBe('ax')
+})
+
+it.each([5, 6, 7, 8, 9, 10, 11, 12])('gibt in der Ligaphase bei %i Spielern jedem 2 Spiele gegen verschiedene Gegner', (n) => {
+  const players = [...'abcdefghijkl'].slice(0, n)
+  const pairs = getLeaguePairs(players)
+  expect(new Set(pairs.map((p) => p.toSorted().join(''))).size).toBe(n)
+  for (const id of players) {
+    expect(pairs.filter((p) => p.includes(id))).toHaveLength(2)
+    expect(pairs.filter((p) => p[0] === id)).toHaveLength(1)
+  }
+  expect(pairs.slice(1).filter((pair, i) => pair.some((id) => pairs[i].includes(id)))).toEqual([])
+})
+
+it('lehnt andere Größen der Ligaphase ab', () => {
+  expect(() => getLeaguePairs([...'abcd'])).toThrow()
+  expect(() => getLeaguePairs([...'abcdefghijklm'])).toThrow()
+})
+
+describe('getTable in der Ligaphase', () => {
+  const league = (players: string, results: string[], decider = '') => {
+    const { rows, tied } = getTable([...players], results.map(result), [...decider], 4)
+    return { order: rows.map((r) => r.playerId).join(''), tied: tied.join('') }
+  }
+
+  it('nimmt bei gleicher Leg-Differenz die gewonnenen Legs', () => {
+    // b und d haben je 1 Sieg und Differenz 0, b mit 3:3 Legs, d mit 2:2
+    expect(league('dcbae', ['ab 2:1', 'cd 2:0', 'ea 0:2', 'bc 2:1', 'de 2:0'])).toEqual({ order: 'acbde', tied: '' })
+  })
+
+  it('verlangt ein Entscheidungsleg nur um den letzten Platz im Halbfinale', () => {
+    // Jeder gewinnt sein erstes Spiel 2:0 und verliert das zweite 0:2
+    const circle = ['ab 2:0', 'cd 2:0', 'ea 2:0', 'bc 2:0', 'de 2:0']
+    expect(league('abcde', circle).tied).toBe('abcde')
+    expect(league('abcde', circle, 'edcba')).toEqual({ order: 'edcba', tied: '' })
+  })
+
+  it('lässt sonst das Los entscheiden', () => {
+    // a, c und e gleichauf auf Platz 1 bis 3, b, d und f um Platz 4
+    const results = ['ab 2:0', 'cd 2:0', 'ef 2:0', 'bc 0:2', 'de 0:2', 'fa 0:2']
+    expect(league('abcdef', results)).toMatchObject({ tied: 'bdf' })
+    expect(league('abcdef', results, 'dfb')).toEqual({ order: 'acedfb', tied: '' })
+    expect(league('ecabdf', results).order.slice(0, 3)).toBe('eca')
+  })
 })
