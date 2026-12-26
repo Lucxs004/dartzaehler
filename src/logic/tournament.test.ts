@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { emptyRounds, emptySlots } from './bracket'
 import type { MatchState } from './match'
 import type { Id, Match, Playoff, Tournament } from './model'
@@ -166,4 +166,23 @@ it('verlangt beim direkten Finale kein Entscheidungsleg um Platz 4', () => {
   const { state } = run(league('abcde', 'final', 2), ['a', 'c', 'a', 'c', 'd'])
   expect(state.groups[0].decider).toBeNull()
   expect(state.bracket[0][0].players).toEqual(['a', 'c'])
+})
+
+describe('Startpunkte der Endrunde', () => {
+  const scores = (tournament: Tournament, winners: string[]) =>
+    run(tournament, winners).matches.map((m) => m.config.mode === 'x01' && m.config.startScore)
+  const startScores = { semifinal: 301, final: 501 }
+
+  it('gelten für Halbfinale, Spiel um Platz 3 und Finale', () => {
+    expect(scores({ ...withGroup('semifinal', 4), startScores }, [...'acabacdbab'])).toEqual([101, 101, 101, 101, 101, 101, 301, 301, 301, 501])
+    expect(scores({ ...knockout('abcd', null), startScores }, [...'adbd'])).toEqual([301, 301, 301, 501])
+  })
+
+  it('gelten nicht für das Entscheidungsleg', () => {
+    expect(scores({ ...withGroup('final', 2), startScores: { final: 501 } }, [...'accbab', 'ca', 'b', 'c'])).toEqual([...Array(8).fill(101), 501])
+  })
+
+  it('fehlen in älteren Turnieren, dann gilt überall der gleiche Wert', () => {
+    expect(scores(knockout('abcd', null), [...'adbd'])).toEqual([101, 101, 101, 101])
+  })
 })

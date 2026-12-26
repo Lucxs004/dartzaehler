@@ -3,7 +3,7 @@
 import { emptySlots, getBracket, isPlayable, type Pairing } from './bracket'
 import { getGroupPairs, getLeaguePairs, getPlayoffSlots, getSeeds, getTable, type TableRow } from './group'
 import type { MatchState } from './match'
-import type { GroupPlan, Id, Match, Tournament } from './model'
+import type { GameConfig, GroupPlan, Id, Match, Tournament } from './model'
 
 export interface GroupState {
   pairings: Pairing[]
@@ -86,6 +86,13 @@ export function getTournamentState(tournament: Tournament, matches: Match[], sta
   }
 }
 
+/** Halbfinale, Spiel um Platz 3 und Finale können eigene Startpunkte haben. */
+function getConfig({ config, startScores }: Tournament, { bracket, thirdPlace }: TournamentState, pairing: Pairing): GameConfig {
+  const isSemifinal = pairing === thirdPlace || !!bracket.at(-2)?.includes(pairing)
+  const startScore = bracket.at(-1)?.includes(pairing) ? startScores?.final : isSemifinal ? startScores?.semifinal : undefined
+  return config.mode === 'x01' && startScore ? { ...config, startScore } : config
+}
+
 /** Legt das Match einer Paarung an und trägt es im Turnier ein. */
 export function startMatch(tournament: Tournament, state: TournamentState, pairing: Pairing, id: Id, createdAt = Date.now()): { tournament: Tournament; match: Match } {
   const pick = (p: Pairing | null, old: Id | null) => (p === pairing ? id : old)
@@ -103,7 +110,7 @@ export function startMatch(tournament: Tournament, state: TournamentState, pairi
     match: {
       id,
       status: 'running',
-      config: tournament.config,
+      config: getConfig(tournament, state, pairing),
       format: state.groups.some((g) => g.decider === pairing) ? { legsToWinSet: 1, setsToWinMatch: 1 } : isGroupMatch ? tournament.group!.format : tournament.format,
       playerIds: pairing.players as Id[],
       winnerId: null,

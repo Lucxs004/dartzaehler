@@ -113,6 +113,8 @@ export interface Tournament {
   /** Plätze im Turnierbaum. Nach einer Gruppe 0 (nur Tabelle), 2 (Finale) oder 4 (Halbfinale). */
   size: BracketSize | 0 | 2
   config: GameConfig
+  /** Eigene Startpunkte bei X01. Fehlt ein Wert, gilt der aus config. Das Spiel um Platz 3 zählt zum Halbfinale. */
+  startScores?: { semifinal?: number; final?: number }
   /** Für alle Matches außer denen der Gruppe. */
   format: MatchFormat
   /** Nur mit Gruppenphase. Die Plätze im Baum ergeben sich dann aus der Tabelle, slots bleibt leer. */
