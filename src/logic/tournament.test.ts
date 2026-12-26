@@ -126,3 +126,27 @@ it('wartet mit der Endrunde auf das Entscheidungsleg der zweiten Gruppe', () => 
   expect(getFollowing(tournament, 'm0')).toEqual([])
   expect(getFollowing(tournament, 'm1')).toEqual(['m6'])
 })
+
+const league = (players: string): Tournament => {
+  const base = withGroup('semifinal', 4)
+  return { ...base, group: { ...base.group!, playerIds: [...players], matchIds: Array(players.length).fill(null), league: true } }
+}
+
+it('spielt Ligaphase, Halbfinale, Platz 3 und Finale', () => {
+  // a, c und e gewinnen beide Spiele, f eins
+  const { played, state } = run(league('abcdefg'), [...'aceacefacfc'])
+  expect(played).toEqual(['ab', 'cd', 'ef', 'ga', 'bc', 'de', 'fg', 'af', 'ce', 'fe', 'ac'])
+  expect(state).toMatchObject({ championId: 'c', next: undefined, groups: [{ decider: null }] })
+})
+
+it('spielt in der Ligaphase zu zweit um Platz 4 und übernimmt eine Korrektur', () => {
+  // a und c gewinnen beide Spiele, d eins, b und e keins
+  const { played, tournament, matches, states, state } = run(league('abcde'), ['a', 'c', 'a', 'c', 'd', 'be'])
+  expect(played.at(-1)).toBe('be')
+  expect(matches[5].format).toEqual({ legsToWinSet: 1, setsToWinMatch: 1 })
+  expect(state.bracket[0].map((p) => p.players.join(''))).toEqual(['ab', 'cd'])
+
+  const { changed } = correctWinner(tournament, matches, 'm5')
+  const corrected = getTournamentState(tournament, [...matches.slice(0, 5), ...changed], states)
+  expect(corrected.bracket[0][0].players).toEqual(['a', 'e'])
+})

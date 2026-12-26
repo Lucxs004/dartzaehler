@@ -1,7 +1,7 @@
 // Ablauf eines Turniers: Gruppen, Entscheidungsleg, Turnierbaum und Spiel um Platz 3. Alles aus den Matches berechnet.
 
 import { emptySlots, getBracket, isPlayable, type Pairing } from './bracket'
-import { getGroupPairs, getPlayoffSlots, getSeeds, getTable, type TableRow } from './group'
+import { getGroupPairs, getLeaguePairs, getPlayoffSlots, getSeeds, getTable, type TableRow } from './group'
 import type { MatchState } from './match'
 import type { GroupPlan, Id, Match, Tournament } from './model'
 
@@ -39,14 +39,16 @@ export function getTournamentState(tournament: Tournament, matches: Match[], sta
 
   const rankings: Id[][] = [] // nur Gruppen, deren Reihenfolge feststeht
   const groups = plans.map((plan): GroupState => {
-    const pairings = getGroupPairs(plan.playerIds).map((players, i) => pairing(players, plan.matchIds[i]))
+    const pairings = (settings?.league ? getLeaguePairs : getGroupPairs)(plan.playerIds).map((players, i) => pairing(players, plan.matchIds[i]))
     const results = pairings.flatMap(({ players, winnerId, matchId }) =>
       winnerId ? [{ playerIds: players as Id[], winnerId, legWinners: states.get(matchId!)?.legWinners ?? [] }] : [],
     )
     const deciderMatch = matches.find((m) => m.id === plan.deciderId)
     const places = deciderMatch?.status === 'finished' ? (states.get(deciderMatch.id)?.places ?? []) : []
-    const order = places.length > 0 ? [...places, ...deciderMatch!.playerIds.filter((id) => !places.includes(id))] : []
-    const { rows, tied } = getTable(plan.playerIds, results, order)
+    // Zu zweit (nur Ligaphase) zählt der Sieger, er kann von Hand korrigiert sein
+    const first = deciderMatch?.playerIds.length === 2 ? places.slice(0, 1).map(() => deciderMatch.winnerId!) : places
+    const order = first.length > 0 ? [...first, ...deciderMatch!.playerIds.filter((id) => !first.includes(id))] : []
+    const { rows, tied } = getTable(plan.playerIds, results, order, settings?.league && 4)
     let decider: Pairing | null = null
     if (results.length === pairings.length) {
       const players = deciderMatch?.playerIds ?? tied

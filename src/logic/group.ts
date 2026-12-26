@@ -34,11 +34,26 @@ export function getGroupPairs(playerIds: Id[]): Id[][] {
 }
 
 /**
+ * Ligaphase: Die ausgeloste Reihenfolge bildet einen Kreis, jeder spielt gegen seine beiden Nachbarn und wirft einmal an.
+ * Zuerst jede zweite Paarung, dann der Rest, damit niemand zweimal hintereinander spielt.
+ * Reihenfolge nicht ändern: Gespeicherte Turniere ordnen ihre Matches darüber zu.
+ */
+export function getLeaguePairs(playerIds: Id[]): Id[][] {
+  const n = playerIds.length
+  if (n < 5 || n > 12) throw new Error('Eine Ligaphase hat 5 bis 12 Spieler')
+  const pairs = playerIds.map((id, i) => [id, playerIds[(i + 1) % n]])
+  return [...pairs.filter((_, i) => i % 2 === 0), ...pairs.filter((_, i) => i % 2 === 1)]
+}
+
+/**
  * Sortiert nach Siegen, Leg-Differenz und direktem Vergleich.
  * `decider` ist die Reihenfolge aus dem Entscheidungsleg, falls es eins gab.
  * `tied` sind Spieler, die danach noch gleichauf sind. Erst nach dem letzten Gruppenspiel aussagekräftig.
+ *
+ * `places` gilt für die Ligaphase, in der nicht jeder gegen jeden spielt: Statt des direkten Vergleichs zählen gewonnene Legs,
+ * und `tied` sind nur Spieler, die um den letzten dieser Plätze gleichauf sind. Sonst gilt die ausgeloste Reihenfolge.
  */
-export function getTable(playerIds: Id[], results: GroupResult[], decider: Id[] = []): { rows: TableRow[]; tied: Id[] } {
+export function getTable(playerIds: Id[], results: GroupResult[], decider: Id[] = [], places?: number): { rows: TableRow[]; tied: Id[] } {
   const rows = playerIds.map((playerId): TableRow => {
     const own = results.filter((r) => r.playerIds.includes(playerId))
     const legs = own.flatMap((r) => r.legWinners)
@@ -53,8 +68,13 @@ export function getTable(playerIds: Id[], results: GroupResult[], decider: Id[] 
   }
 
   const compare = (a: TableRow, b: TableRow) =>
-    b.wins - a.wins || b.legsWon - b.legsLost - (a.legsWon - a.legsLost) || directWins(b) - directWins(a)
-  const isTied = (row: TableRow) => rows.some((r) => r !== row && compare(r, row) === 0)
+    b.wins - a.wins || b.legsWon - b.legsLost - (a.legsWon - a.legsLost) || (places ? b.legsWon - a.legsWon : directWins(b) - directWins(a))
+  const isTied = (row: TableRow) => {
+    if (!places) return rows.some((r) => r !== row && compare(r, row) === 0)
+    const ahead = rows.filter((r) => compare(r, row) < 0).length
+    const level = rows.filter((r) => compare(r, row) === 0).length
+    return ahead < places && ahead + level > places
+  }
   const tied = rows.filter(isTied).map((r) => r.playerId)
   const isDecided = tied.length > 0 && tied.every((id) => decider.includes(id))
 
