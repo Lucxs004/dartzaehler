@@ -13,7 +13,7 @@ import { getPlayers, newId, newPlayer, saveMatch, savePlayer } from '../storage/
 const MAX_PLAYERS = 12
 const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS }, (_, i) => i + 1)
 
-export default function GameSetupScreen({ onStart, onCancel }: { onStart: (matchId: Id) => void; onCancel: () => void }) {
+export default function GameSetupScreen({ onStart }: { onStart: (matchId: Id) => void }) {
   const [players, setPlayers] = useState<Player[]>()
   const [playerCount, setPlayerCount] = useState(2)
   const [sheet, setSheet] = useState<'choose' | 'new'>()
@@ -82,9 +82,6 @@ export default function GameSetupScreen({ onStart, onCancel }: { onStart: (match
 
   return (
     <>
-      <button className="back" onClick={onCancel}>
-        Abbrechen
-      </button>
       <h1>Neues Spiel</h1>
 
       <div className="columns">

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
+import OpenGames from '../components/OpenGames'
 import Segmented from '../components/Segmented'
 import { getMatchState } from '../logic/match'
-import type { Id, Player, Tournament } from '../logic/model'
+import type { Id, Match, Player, Tournament } from '../logic/model'
 import type { Game } from '../logic/stats'
 import { getTournamentState } from '../logic/tournament'
 import { getAllDarts, getMatches, getPlayers, getTournaments } from '../storage/db'
@@ -29,7 +30,7 @@ function StatsList({ title, rows }: { title: string; rows: Row[] }) {
 }
 
 export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void }) {
-  const [data, setData] = useState<{ players: Player[]; games: Game[]; tournaments: Tournament[]; champions: Map<Id, Id | null>; loadedAt: number }>()
+  const [data, setData] = useState<{ players: Player[]; games: Game[]; open: Match[]; tournaments: Tournament[]; champions: Map<Id, Id | null>; loadedAt: number }>()
   const [selectedId, setSelectedId] = useState(() => localStorage.getItem(PLAYER_KEY))
   const [period, setPeriod] = useState<'all' | 'recent'>('all')
   const [tournamentId, setTournamentId] = useState<Id>('')
@@ -40,20 +41,27 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
         .filter((m) => m.status === 'finished')
         .sort((a, b) => b.finishedAt! - a.finishedAt!)
         .map((match) => ({ match, darts: darts.filter((d) => d.matchId === match.id) }))
+      const open = matches
+        .filter((m) => m.status === 'running' || m.status === 'paused')
+        .sort((a, b) => b.createdAt - a.createdAt)
       const states = new Map(games.filter((g) => g.match.tournamentId).map((g) => [g.match.id, getMatchState(g.match, g.darts)]))
       const champions = new Map(tournaments.map((t) => [t.id, getTournamentState(t, matches, states).championId]))
-      setData({ players, games, tournaments, champions, loadedAt: Date.now() })
+      setData({ players, games, open, tournaments, champions, loadedAt: Date.now() })
     })
   }, [])
 
   if (!data) return <h1>Statistik</h1>
-  const { players, games, tournaments, champions, loadedAt } = data
+  const { players, games, open, tournaments, champions, loadedAt } = data
   const active = players.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name, 'de'))
+
+  const name = (id: Id) => players.find((p) => p.id === id)?.name
+  const openGames = <OpenGames matches={open} name={name} onOpen={onOpen} />
 
   if (games.length === 0 || active.length === 0) {
     return (
       <>
         <h1>Statistik</h1>
+        {openGames}
         <p className="empty">Noch keine beendeten Spiele</p>
       </>
     )
@@ -71,13 +79,13 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
       (period === 'all' || m.finishedAt! > loadedAt - 30 * DAY) && (!tournamentId || m.tournamentId === tournamentId),
   )
   const titles = tournaments.filter((t) => champions.get(t.id) === playerId && filtered.some(({ match: m }) => m.tournamentId === t.id)).length
-  const name = (id: Id) => players.find((p) => p.id === id)?.name
 
   return (
     <>
       <h1>Statistik</h1>
       <div className="columns">
         <section>
+          {openGames}
           <ul className="list">
             <li>
               <label>
