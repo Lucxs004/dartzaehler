@@ -15,6 +15,18 @@ Vorlage:
 
 ---
 
+## 2026-12-26 – Lucas (Branch: claude/project-thread-z4uwfk)
+**Erledigt:** Turniere lassen sich beim Anlegen benennen und jederzeit umbenennen (Name im Turnier antippen).
+„Neuen Spieler hinzufügen“ gibt es auch im Turnier: in der Spielerliste der Gruppenphase, beim Belegen eines Platzes und
+beim zufälligen Auffüllen, der neue Spieler ist gleich dabei. Der Tab „Spielen“ öffnet direkt „Neues Spiel“.
+Offene Spiele setzt man oben im Tab „Statistik“ fort (`OpenGames`).
+**Entscheidungen:** Ohne eigenen Namen bleibt „Turnier vom …“, belegte Namen bekommen die nächste freie Nummer
+(`getFreeName` in `names.ts`). Turniernamen sind eindeutig, höchstens 30 Zeichen. Keine Änderung am Datenformat.
+Die Startseite ohne Zwischenseite ist ein Versuch von Lucas, daher ein eigener Commit („Open game setup directly and resume open games from stats“),
+rücknehmbar mit `git revert`. `PlayScreen` ist entfallen.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
 ## 2026-12-25 – Lucas (Branch: claude/project-thread-q0g1ox)
 **Erledigt:** Die Summe der Aufnahme steht mittig unter dem zweiten Dart. Bei der Revanche beginnt der Verlierer.
 **Entscheidungen:** Bei mehr als 2 Spielern gilt die umgekehrte Platzierung, der Sieger wirft zuletzt

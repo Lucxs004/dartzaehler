@@ -124,6 +124,7 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 - [ ] **Turnier fortsetzen:** Turnier über mehrere Tage, Stand bleibt nach App-Neustart erhalten
 - [x] **Gruppenphase** mit 3 bis 6 Spielern oder zwei Gruppen mit zusammen 6 bis 12, jeder gegen jeden, danach nur Tabelle
       (eine Gruppe), Finale oder Halbfinale
+- [x] **Turnier benennen** beim Anlegen oder später, sonst „Turnier vom …“
 - [x] **Spiel um Platz 3** wahlweise, auch im K.-o.-Turnier (ab 4 Spielern)
 - [ ] Alle Matches auf einem Gerät
 
