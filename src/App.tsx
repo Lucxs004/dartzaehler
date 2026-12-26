@@ -19,6 +19,7 @@ const TABS = [
 export default function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('play')
   const [tournament, setTournament] = useState<Id>()
+  const [statsTournament, setStatsTournament] = useState<Id>()
   const [matchId, setMatchId] = useState<Id>()
 
   // Während eines Spiels ohne Tab-Leiste
@@ -32,7 +33,8 @@ export default function App() {
 
   return (
     <>
-      <main>
+      {/* Mit dem Turnier als key beginnt dessen Statistik oben statt an der alten Scrollposition */}
+      <main key={tab === 'stats' ? statsTournament : undefined}>
         {!(tab === 'tournament' && tournament) && <ThemeButton />}
         {tab === 'play' && <GameSetupScreen onOpen={setMatchId} />}
         {tab === 'tournament' &&
@@ -42,7 +44,7 @@ export default function App() {
             <TournamentSetupScreen onOpen={setTournament} />
           ))}
         {tab === 'players' && <PlayersScreen />}
-        {tab === 'stats' && <StatsScreen onOpen={setMatchId} />}
+        {tab === 'stats' && <StatsScreen tournamentId={statsTournament} onOpen={setMatchId} onOpenTournament={setStatsTournament} />}
       </main>
       <nav className="tabbar">
         {TABS.map(({ id, label, Icon }) => (

@@ -138,6 +138,17 @@ export function getCricketStats(playerId: Id, games: Game[]): CricketStats {
   }
 }
 
+/** Alle Spieler der beendeten Spiele, bester Average zuerst (bei Cricket Marks pro Runde), ohne Wert zuletzt. */
+export function rankByAverage(games: Game[]): Id[] {
+  const averages = new Map(
+    games
+      .filter(({ match }) => match.status === 'finished')
+      .flatMap(({ match }) => match.playerIds.map((id) => [id, match.config.mode] as const))
+      .map(([id, mode]) => [id, (mode === 'x01' ? getX01Stats(id, games).average : getCricketStats(id, games).marksPerRound) ?? -1]),
+  )
+  return [...averages.keys()].sort((a, b) => averages.get(b)! - averages.get(a)!)
+}
+
 function groupBy<T>(items: T[], key: (item: T) => string | number): T[][] {
   const groups = new Map<string | number, T[]>()
   for (const item of items) {

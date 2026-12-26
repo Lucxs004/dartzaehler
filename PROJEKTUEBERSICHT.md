@@ -155,7 +155,8 @@ Die App hat **drei Spielmodi**: **X01**, **Cricket** und **Turnier**.
 
 X01- und Cricket-Statistiken werden getrennt geführt. Doppelquote und Checkout-Statistiken
 nur bei Double-Out-Spielen. Zusätzlich: Statistik je Match und Filter
-„Gesamt / letzte 30 Tage / pro Turnier“.
+„Gesamt / letzte 30 Tage / Einzelspiele / Turniere / pro Turnier“. Der Verlauf trennt Einzelspiele (oben)
+und Turniere (unten), je Turnier gibt es eine Gesamtstatistik mit allen Spielern nebeneinander.
 
 > **Wichtig für das Datenmodell:** Damit alle Statistiken (v. a. Doppelquote und First 9)
 > nachträglich berechenbar sind, wird **jeder einzelne Dart** gespeichert

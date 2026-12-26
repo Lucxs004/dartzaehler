@@ -11,16 +11,21 @@ const percent = (value: number | null) => (value === null ? '–' : `${number(va
 const average = (value: number | null) => (value === null ? '–' : `Ø ${number(value, 2)}`)
 const wins = (won: number, played: number, rate: number | null) => (played ? `${won} von ${played} gewonnen · ${percent(rate)}` : '–')
 
-/** Mit `single` für ein einzelnes Spiel: kürzer und ohne Werte, die erst über mehrere Spiele etwas aussagen. */
-export function getX01Rows(playerId: Id, games: Game[], single = false): Row[] {
+/** 'player' ausführlich für einen Spieler, sonst kurz für die Tabelle eines Turniers oder eines einzelnen Spiels. */
+type View = 'player' | 'tournament' | 'match'
+
+const played = (view: View, won: number, total: number, rate: number | null) => (view === 'player' ? wins(won, total, rate) : `${won} von ${total}`)
+
+/** Bei einem einzelnen Spiel entfallen Werte, die erst über mehrere Spiele etwas aussagen. */
+export function getX01Rows(playerId: Id, games: Game[], view: View = 'player'): Row[] {
   const s = getX01Stats(playerId, games)
   return [
     ['Average', average(s.average)],
-    ...(single ? [] : [['Höchster Average in einem Spiel', average(s.bestAverage)] as Row]),
+    ...(view === 'match' ? [] : [['Höchster Average in einem Spiel', average(s.bestAverage)] as Row]),
     ['First-9-Average', average(s.first9Average)],
     ['Doppelquote', percent(s.checkoutRate)],
-    ...(single ? [] : [['Matches', wins(s.matchWins, s.matches, s.matchWinRate)] as Row]),
-    ['Legs', single ? `${s.legWins} von ${s.legs}` : wins(s.legWins, s.legs, s.legWinRate)],
+    ...(view === 'match' ? [] : [['Matches', played(view, s.matchWins, s.matches, s.matchWinRate)] as Row]),
+    ['Legs', played(view, s.legWins, s.legs, s.legWinRate)],
     ['Höchstes Finish', number(s.highestFinish)],
     ['Höchste Aufnahme', number(s.highestTurn)],
     ['Bestes Leg', s.bestLeg === null ? '–' : `${s.bestLeg} Darts`],
@@ -29,13 +34,13 @@ export function getX01Rows(playerId: Id, games: Game[], single = false): Row[] {
   ]
 }
 
-export function getCricketRows(playerId: Id, games: Game[], single = false): Row[] {
+export function getCricketRows(playerId: Id, games: Game[], view: View = 'player'): Row[] {
   const c = getCricketStats(playerId, games)
   return [
     ['Marks pro Runde', average(c.marksPerRound)],
-    ...(single ? [] : [['Höchster Average in einem Spiel', average(c.bestMarksPerRound)] as Row]),
+    ...(view === 'match' ? [] : [['Höchster Average in einem Spiel', average(c.bestMarksPerRound)] as Row]),
     ['Beste Runde', c.bestRound === null ? '–' : `${c.bestRound} Marks`],
-    ...(single ? [] : [['Matches', wins(c.matchWins, c.matches, c.matchWinRate)] as Row]),
-    ['Legs', single ? `${c.legWins} von ${c.legs}` : wins(c.legWins, c.legs, c.legWinRate)],
+    ...(view === 'match' ? [] : [['Matches', played(view, c.matchWins, c.matches, c.matchWinRate)] as Row]),
+    ['Legs', played(view, c.legWins, c.legs, c.legWinRate)],
   ]
 }

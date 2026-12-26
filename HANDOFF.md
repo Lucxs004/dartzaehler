@@ -15,6 +15,17 @@ Vorlage:
 
 ---
 
+## 2026-12-26 – Lucas (Branch: claude/project-thread-l4ei9q)
+**Erledigt:** Turnierstatistiken getrennt von den Einzelspielen. Im Tab „Statistik“ steht der Verlauf jetzt in zwei Listen,
+oben „Einzelspiele“, unten „Turniere“. Ein Turnier öffnet seine Gesamtstatistik: alle Spieler nebeneinander, bester Average
+links, darunter die Spiele. Die Spielerstatistik lässt sich auf „Einzelspiele“ oder „Alle Turniere“ filtern.
+**Entscheidungen:** Beide Listen zeigen erst 5 Einträge, dann „Alle … anzeigen“. Spiele gelöschter Turniere zählen als
+Einzelspiele. `rankByAverage` in `stats.ts` ist neu. `getX01Rows` und `getCricketRows` nehmen als dritten Parameter jetzt
+`'player' | 'tournament' | 'match'` statt `single`. Die Tabelle steckt in `StatsTable`, auch für die Statistik nach dem Spiel.
+Keine Änderung am Datenformat, ältere Turniere werden mit ausgewertet.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
 ## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
 **Erledigt:** Bei X01-Turnieren sind die Startpunkte für Halbfinale und Finale einzeln wählbar, in allen drei Turnierarten.
 **Entscheidungen:** Neues optionales Feld `startScores` im Turnier. Fehlt ein Wert, gilt der des Turniers, alte Turniere und
