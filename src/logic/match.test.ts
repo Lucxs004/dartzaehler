@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createDartRecord, getMatchState, getRematchOrder } from './match'
+import { createDartRecord, getMatchState, getOpenMatches, getRematchOrder } from './match'
+import type { Match } from './model'
 import { parse, play, setup } from './testUtils'
 
 const MISS = '0 0 0'
@@ -145,4 +146,10 @@ describe('createDartRecord', () => {
     expect(getMatchState(match, darts.slice(0, 2))).toMatchObject({ setNo: 1, active: 0, newTurn: false })
     expect(getMatchState(match, darts.slice(0, 2)).players[0].rest).toBe(40)
   })
+})
+
+it('listet nur laufende und pausierte Matches, neueste zuerst', () => {
+  const match = (id: string, status: Match['status'], createdAt: number): Match => ({ ...setup(['a', 'b']), id, status, createdAt })
+  const matches = [match('old', 'paused', 1), match('done', 'finished', 2), match('new', 'running', 3), match('gone', 'aborted', 4)]
+  expect(getOpenMatches(matches).map((m) => m.id)).toEqual(['new', 'old'])
 })

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
 import PlayerForm from '../components/PlayerForm'
+import RecentTournaments from '../components/RecentTournaments'
 import ReorderList from '../components/ReorderList'
 import Segmented from '../components/Segmented'
 import Sheet from '../components/Sheet'
@@ -45,7 +46,7 @@ const newPlan = (playerIds: Id[], getPairs = getGroupPairs): GroupPlan => ({ pla
 
 const PLAYOFF_SIZE = { none: 0, final: 2, semifinal: 4 } as const
 
-export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: (id: Id) => void; onCancel: () => void }) {
+export default function TournamentSetupScreen({ onOpen }: { onOpen: (id: Id) => void }) {
   const [players, setPlayers] = useState<Player[]>([])
   const [tournaments, setTournaments] = useState<Tournament[]>()
   const [name, setName] = useState('')
@@ -157,7 +158,7 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
       createdAt: Date.now(),
     }
     await saveTournament(tournament)
-    onStart(tournament.id)
+    onOpen(tournament.id)
   }
 
   const thirdPlaceSwitch = (
@@ -213,9 +214,6 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
   if (isGroup) {
     return (
       <>
-        <button className="back" onClick={onCancel}>
-          Abbrechen
-        </button>
         <h1>Neues Turnier</h1>
         <div className="columns">
           <section>
@@ -280,6 +278,9 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
               </>
             )}
           </section>
+          <section className="recent left">
+            <RecentTournaments onOpen={onOpen} />
+          </section>
         </div>
         {newPlayerSheet}
       </>
@@ -288,9 +289,6 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
 
   return (
     <>
-      <button className="back" onClick={onCancel}>
-        Abbrechen
-      </button>
       <h1>Neues Turnier</h1>
 
       <div className="columns">
@@ -345,6 +343,10 @@ export default function TournamentSetupScreen({ onStart, onCancel }: { onStart: 
                 ),
             )}
           </div>
+        </section>
+
+        <section className="recent">
+          <RecentTournaments onOpen={onOpen} />
         </section>
       </div>
 

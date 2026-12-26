@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight, Plus } from 'lucide-react'
 import GameSettings, { FormatSettings } from '../components/GameSettings'
+import OpenGames from '../components/OpenGames'
 import PlayerForm from '../components/PlayerForm'
 import ReorderList from '../components/ReorderList'
 import Sheet from '../components/Sheet'
+import { getOpenMatches } from '../logic/match'
 import type { GameConfig, Id, Match, MatchFormat, Player } from '../logic/model'
 import { sortByName } from '../logic/names'
 import { insertSorted, moveItem } from '../logic/order'
 import { shuffle } from '../logic/shuffle'
-import { getPlayers, newId, newPlayer, saveMatch, savePlayer } from '../storage/db'
+import { getMatches, getPlayers, newId, newPlayer, saveMatch, savePlayer } from '../storage/db'
 
 const MAX_PLAYERS = 12
 const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS }, (_, i) => i + 1)
 
-export default function GameSetupScreen({ onStart }: { onStart: (matchId: Id) => void }) {
+export default function GameSetupScreen({ onOpen }: { onOpen: (matchId: Id) => void }) {
   const [players, setPlayers] = useState<Player[]>()
+  const [openMatches, setOpenMatches] = useState<Match[]>([])
+  const [names, setNames] = useState(new Map<Id, string>()) // auch gelöschte Spieler
   const [playerCount, setPlayerCount] = useState(2)
   const [sheet, setSheet] = useState<'choose' | 'new'>()
   const [selected, setSelected] = useState<Id[]>([]) // in Wurfreihenfolge
@@ -22,9 +26,11 @@ export default function GameSetupScreen({ onStart }: { onStart: (matchId: Id) =>
   const [format, setFormat] = useState<MatchFormat>({ legsToWinSet: 1, setsToWinMatch: 1 })
 
   useEffect(() => {
-    void getPlayers().then((all) =>
-      setPlayers(sortByName(all.filter((p) => !p.deletedAt))),
-    )
+    void Promise.all([getPlayers(), getMatches()]).then(([all, matches]) => {
+      setPlayers(sortByName(all.filter((p) => !p.deletedAt)))
+      setNames(new Map(all.map((p) => [p.id, p.name])))
+      setOpenMatches(getOpenMatches(matches.filter((m) => !m.tournamentId)).slice(0, 3)) // Turnierspiele stehen beim Turnier
+    })
   }, [])
 
   const name = (id: Id) => players?.find((p) => p.id === id)?.name ?? ''
@@ -70,7 +76,7 @@ export default function GameSetupScreen({ onStart }: { onStart: (matchId: Id) =>
       finishedAt: null,
     }
     await saveMatch(match)
-    onStart(match.id)
+    onOpen(match.id)
   }
 
   const newPlayerButton = (
@@ -132,6 +138,10 @@ export default function GameSetupScreen({ onStart }: { onStart: (matchId: Id) =>
           <button className="primary wide" disabled={selected.length !== playerCount} onClick={start}>
             Spiel starten
           </button>
+        </section>
+
+        <section className="recent left">
+          <OpenGames matches={openMatches} name={(id) => names.get(id)} onOpen={onOpen} />
         </section>
       </div>
 

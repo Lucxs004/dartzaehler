@@ -8,7 +8,6 @@ import GameSetupScreen from './screens/GameSetupScreen'
 import PlayersScreen from './screens/PlayersScreen'
 import StatsScreen from './screens/StatsScreen'
 import TournamentSetupScreen from './screens/TournamentSetupScreen'
-import TournamentsScreen from './screens/TournamentsScreen'
 
 const TABS = [
   { id: 'play', label: 'Spielen', Icon: Target },
@@ -19,7 +18,7 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('play')
-  const [tournament, setTournament] = useState<Id | 'new'>()
+  const [tournament, setTournament] = useState<Id>()
   const [matchId, setMatchId] = useState<Id>()
 
   // Während eines Spiels ohne Tab-Leiste
@@ -35,14 +34,12 @@ export default function App() {
     <>
       <main>
         {!(tab === 'tournament' && tournament) && <ThemeButton />}
-        {tab === 'play' && <GameSetupScreen onStart={setMatchId} />}
+        {tab === 'play' && <GameSetupScreen onOpen={setMatchId} />}
         {tab === 'tournament' &&
-          (tournament === 'new' ? (
-            <TournamentSetupScreen onStart={setTournament} onCancel={() => setTournament(undefined)} />
-          ) : tournament ? (
+          (tournament ? (
             <BracketScreen tournamentId={tournament} onOpen={setMatchId} onExit={() => setTournament(undefined)} />
           ) : (
-            <TournamentsScreen onNew={() => setTournament('new')} onOpen={setTournament} />
+            <TournamentSetupScreen onOpen={setTournament} />
           ))}
         {tab === 'players' && <PlayersScreen />}
         {tab === 'stats' && <StatsScreen onOpen={setMatchId} />}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import OpenGames from '../components/OpenGames'
 import Segmented from '../components/Segmented'
-import { getMatchState } from '../logic/match'
+import { getMatchState, getOpenMatches } from '../logic/match'
 import type { Id, Match, Player, Tournament } from '../logic/model'
 import type { Game } from '../logic/stats'
 import { getTournamentState } from '../logic/tournament'
@@ -41,9 +41,7 @@ export default function StatsScreen({ onOpen }: { onOpen: (matchId: Id) => void 
         .filter((m) => m.status === 'finished')
         .sort((a, b) => b.finishedAt! - a.finishedAt!)
         .map((match) => ({ match, darts: darts.filter((d) => d.matchId === match.id) }))
-      const open = matches
-        .filter((m) => m.status === 'running' || m.status === 'paused')
-        .sort((a, b) => b.createdAt - a.createdAt)
+      const open = getOpenMatches(matches)
       const states = new Map(games.filter((g) => g.match.tournamentId).map((g) => [g.match.id, getMatchState(g.match, g.darts)]))
       const champions = new Map(tournaments.map((t) => [t.id, getTournamentState(t, matches, states).championId]))
       setData({ players, games, open, tournaments, champions, loadedAt: Date.now() })

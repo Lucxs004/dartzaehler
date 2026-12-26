@@ -15,6 +15,15 @@ Vorlage:
 
 ---
 
+## 2026-12-26 – Lucas (Branch: claude/project-thread-z4uwfk)
+**Erledigt:** Der Tab „Turnier“ öffnet direkt „Neues Turnier“. Dort und bei „Neues Spiel“ stehen in der freien Fläche die
+letzten 3 offenen Turniere bzw. Spiele zum Fortsetzen, hochkant am Ende der Seite.
+**Entscheidungen:** Weitere und beendete Turniere öffnet man über „Alle Turniere“ (`RecentTournaments`, ersetzt
+`TournamentsScreen`). Offene Turnierspiele stehen nicht bei „Neues Spiel“, alle offenen Spiele weiter in der Statistik.
+`getOpenMatches` in `match.ts` ist neu. Keine Änderung am Datenformat.
+**Offen / Probleme:** Nur in der Browser-Emulation (Chromium) geprüft, nicht auf echten Geräten.
+**Nächster Schritt:** Abnahme auf iPad und Handy (#19).
+
 ## 2026-12-26 – Lucas (Branch: claude/project-thread-dvu2bl)
 **Erledigt:** Dritte Turnierart „Champions League“: 5 bis 12 Spieler in einer Tabelle, jeder hat 2 Spiele gegen ausgeloste
 Gegner, die besten 4 spielen Halbfinale und Finale, wahlweise mit Spiel um Platz 3.
